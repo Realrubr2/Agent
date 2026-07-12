@@ -1,4 +1,4 @@
-# Reusable GitHub Opencode Agent
+# Reusable GitHub Omnigent Agent
 
 This repository is the central agent repo. It owns the reusable GitHub Actions workflows, the glue script, and the bundled skills.
 
@@ -7,14 +7,10 @@ Each application repository only needs tiny workflow stubs plus secrets.
 ## What This Agent Does
 
 - `/agent plan` or `/opencode plan` on an issue creates an implementation plan comment.
-- `/agent approve` or `/opencode approve` on that issue runs the agent, commits the implementation to a branch, and opens a pull request.
-- `/agent improve <request>` or `/opencode improve <request>` on the pull request updates the PR branch.
+- `/agent approve` or `/opencode approve` on that issue runs the remote Omnigent agent, pushes a branch, and opens a pull request.
+- `/agent improve <request>` or `/opencode improve <request>` on the pull request updates the PR branch through the same Omnigent session.
 
-The reusable workflows install these bundled skills into the runner before the agent runs:
-
-- `mise-typescript-starter` for new TypeScript project creation and implementation work.
-- `code-review` for PR review, review feedback, and maintainability passes.
-- `control-ui` for frontend verification, browser checks, and screenshots.
+The reusable workflows keep the existing GitHub Actions UX, and the webhook orchestrator/worker path now uses the same Omnigent execution contract. The Omnigent bundle that gets sent on each run lives in `omnigent-agent/` plus the versioned `skills/` directory in this repo.
 
 ## Central Repo Layout
 
@@ -27,6 +23,9 @@ The reusable workflows install these bundled skills into the runner before the a
 |-- apps/
 |   |-- orchestrator/
 |   `-- worker/
+|-- omnigent-agent/
+|   |-- agent.yaml
+|   `-- instructions.md
 |-- src/
 |   `-- agent-glue.mjs
 |-- skills/
@@ -67,12 +66,11 @@ If the central repo is named differently, replace `realrubr2/Agent` in all three
 
 Add these secrets to every app repo that will use the agent:
 
-- `OPENROUTER_API_KEY`
+- `OMNIGENT_BASE_URL`
+- `OMNIGENT_AUTH_TOKEN`
 - `LANGFUSE_PUBLIC_KEY`
 - `LANGFUSE_SECRET_KEY`
 - `LANGFUSE_HOST` optional, defaults to Langfuse Cloud behavior in the glue script
-
-`OPENAI_API_KEY` is still accepted as a legacy fallback for the OpenRouter key, but new repos should use `OPENROUTER_API_KEY`.
 
 The workflow uses GitHub's built-in `GITHUB_TOKEN` for comments, labels, branches, and pull requests.
 
@@ -80,13 +78,15 @@ The workflow uses GitHub's built-in `GITHUB_TOKEN` for comments, labels, branche
 
 Add these repository variables to every app repo:
 
-- `provider_model` model identifier used by the action (for example `openrouter/z-ai/glm-4.7-flash`).
+- `provider_model` optional model identifier forwarded to Omnigent.
+- `OMNIGENT_AGENT_NAME` optional remote agent name override.
+- `OMNIGENT_TIMEOUT_SECONDS` optional Omnigent request timeout override.
 
 ## Permissions
 
 The app workflow stubs include the required permissions:
 
-- `id-token: write` required by the OpenCode GitHub action.
+- `id-token: write`.
 - `contents: read` for planning.
 - `contents: write` for implementation and PR follow-up.
 - `issues: write` for issue comments and labels.
@@ -166,6 +166,7 @@ Useful worker commands:
 
 ```bash
 mise run worker:test
+node --test apps/worker/test/omnigent-runner.test.mjs
 mise run worker:test:opencode
 mise run worker:test:opencode-container
 ```
@@ -177,4 +178,18 @@ mise run orchestrator:dev
 mise run orchestrator:test
 ```
 
-The webhook orchestrator lives in `apps/orchestrator`. It listens on `/webhooks/github`, validates GitHub webhook signatures, parses `/agent` and `/opencode` commands, creates worker jobs, and launches the disposable worker.
+The webhook orchestrator lives in `apps/orchestrator`. It listens on `/webhooks/github`, validates GitHub webhook signatures, parses `/agent` and `/opencode` commands, creates worker jobs, and launches the disposable worker. The worker now uses the Omnigent gateway for remote plan/implement/follow-up runs when the mode is `omnigent`.
+
+## Omnigent Gateway Contract
+
+Both the GitHub Actions path and the webhook worker path post plan/implement/follow-up requests to `POST /api/github-agent/runs` on `OMNIGENT_BASE_URL` with a bearer token from `OMNIGENT_AUTH_TOKEN`.
+
+The gateway is expected to:
+
+- authenticate the GitHub Actions caller
+- create or resume an Omnigent session
+- run the versioned bundle sent from this repo
+- own remote clone/branch/commit/push
+- return JSON or SSE that includes a session id plus:
+  - `planMarkdown` for `plan`
+  - `verificationMarkdown`, `branch`, `changed`, and `commitSha` for `approve` and `improve`

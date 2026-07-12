@@ -1,6 +1,6 @@
 # Agent Worker Container
 
-This is the first scaffold for the disposable opencode worker container. It accepts job metadata, echoes the prompt, and persists session/job/transcript state to a local file store.
+This is the disposable worker container used by the webhook orchestrator. It now supports Omnigent-backed remote runs in addition to the legacy local `echo`, `openrouter`, and `opencode` modes. The worker accepts job metadata and persists session/job/transcript state to a local file store.
 
 Run locally:
 
@@ -14,9 +14,10 @@ Run tests:
 mise run worker:test
 ```
 
-Run opencode-specific tests:
+Run Omnigent and Opencode-specific tests:
 
 ```bash
+node --test apps/worker/test/omnigent-runner.test.mjs
 mise run worker:test:opencode
 ```
 
@@ -44,6 +45,8 @@ docker run --rm \
 ```
 
 The local store treats `sessionId` as the continuation key. Starting a new process or container with the same `sessionId` appends another attempt and transcript entries.
+
+For Omnigent mode, the worker sends the versioned `omnigent-agent/` bundle plus bundled `skills/` to the configured `OMNIGENT_BASE_URL` gateway and lets the remote service own clone, branch, commit, and push.
 
 Run the no-provider opencode server check inside the container:
 

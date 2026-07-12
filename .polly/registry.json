@@ -1,0 +1,22 @@
+{
+  "tasks": [
+    {
+      "id": "issue-tagged-fix-screenshot",
+      "branch": "polly/issue-tagged-fix-screenshot",
+      "worktree": ".worktrees/issue-tagged-fix-screenshot",
+      "status": "cancelled",
+      "conversation_id": "conv_e2e2ef390a094a6faaf2c969e28ad1b4",
+      "pr_url": null,
+      "notes": "Superseded by opencode-focused direction."
+    },
+    {
+      "id": "opencode-playwright-screenshot",
+      "branch": "polly/opencode-playwright-screenshot",
+      "worktree": ".worktrees/opencode-playwright-screenshot",
+      "status": "in_progress",
+      "conversation_id": "conv_690ba7d4589243c5acf483f8150b2f48",
+      "pr_url": null,
+      "notes": "Explore and then implement Playwright screenshot capture for opencode frontend runs."
+    }
+  ]
+}

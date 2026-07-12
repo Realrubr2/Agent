@@ -83,6 +83,7 @@ export async function runWorker(env = process.env, dependencies = {}) {
       lastPromptHash: promptHash(job.prompt),
       lastPromptSummary: summarizePrompt(job.prompt),
       lastResult: result,
+      omnigent: result.omnigent || undefined,
       opencode: result.opencode || undefined,
     });
     await store.appendTranscript(job.sessionId, {

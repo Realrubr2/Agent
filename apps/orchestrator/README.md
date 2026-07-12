@@ -15,13 +15,14 @@ Start the orchestrator with the local webhook defaults:
 
 ```bash
 GITHUB_TOKEN="<BOT_ACCOUNT_PAT>" \
-OPENROUTER_API_KEY="<YOUR_OPENROUTER_KEY>" \
+OMNIGENT_BASE_URL="https://omnigent.example" \
+OMNIGENT_AUTH_TOKEN="<YOUR_OMNIGENT_GATEWAY_TOKEN>" \
 LANGFUSE_PUBLIC_KEY="<YOUR_LANGFUSE_PUBLIC_KEY>" \
 LANGFUSE_SECRET_KEY="<YOUR_LANGFUSE_SECRET_KEY>" \
 mise run orchestrator:webhook
 ```
 
-The `orchestrator:webhook` task sets the non-secret local defaults: host `0.0.0.0`, command prefix `webhook-agent`, Docker worker mode, OpenRouter planning, opencode implementation, SELinux Docker volume suffix `:Z`, webhook secret `local-secret`, and repository allowlist `Realrubr2/motomoto`.
+The `orchestrator:webhook` task sets the non-secret local defaults: host `0.0.0.0`, command prefix `webhook-agent`, Docker worker mode, Omnigent execution, SELinux Docker volume suffix `:Z`, webhook secret `local-secret`, and repository allowlist `Realrubr2/motomoto`.
 
 Then trigger this local webhook path with `/webhook-agent plan`, `/webhook-agent approve`, or `/webhook-agent improve ...`. The custom prefix avoids conflicts when existing GitHub Actions already listen for `/agent` or `/opencode`.
 
@@ -51,7 +52,8 @@ Docker mode:
 mise run worker:docker:build
 
 GITHUB_TOKEN="<BOT_ACCOUNT_PAT>" \
-OPENROUTER_API_KEY="<YOUR_OPENROUTER_KEY>" \
+OMNIGENT_BASE_URL="https://omnigent.example" \
+OMNIGENT_AUTH_TOKEN="<YOUR_OMNIGENT_GATEWAY_TOKEN>" \
 LANGFUSE_PUBLIC_KEY="<YOUR_LANGFUSE_PUBLIC_KEY>" \
 LANGFUSE_SECRET_KEY="<YOUR_LANGFUSE_SECRET_KEY>" \
 mise run orchestrator:webhook
@@ -69,10 +71,12 @@ For a real webhook receiver, set:
 - `AGENT_ALLOWED_ASSOCIATIONS`, default `OWNER,MEMBER,COLLABORATOR`.
 - `ORCHESTRATOR_AGENT_MODE`, default `echo`.
 - `ORCHESTRATOR_AGENT_MODEL`, default `local/echo`.
+- `OMNIGENT_BASE_URL` and `OMNIGENT_AUTH_TOKEN` for the remote Omnigent gateway.
+- `OMNIGENT_AGENT_NAME` optional remote agent override. The default local task uses `github-issue-agent`.
 
-The service fails at startup unless `OPENROUTER_API_KEY`, `GITHUB_TOKEN` or `GH_TOKEN`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` are present. Set `AGENT_ALLOW_MISSING_SECRETS=1` only for local tests that intentionally avoid live providers.
+The service fails at startup unless `GITHUB_TOKEN` or `GH_TOKEN`, `LANGFUSE_PUBLIC_KEY`, and `LANGFUSE_SECRET_KEY` are present. It also requires `OMNIGENT_BASE_URL` and `OMNIGENT_AUTH_TOKEN` whenever any configured phase uses `omnigent`. Set `AGENT_ALLOW_MISSING_SECRETS=1` only for local tests that intentionally avoid live providers.
 
-Provider credentials such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, and `OPENROUTER_API_KEY` are passed through to the worker when present.
+Provider credentials such as `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, and `OPENROUTER_API_KEY` are still passed through to the worker when present for legacy non-Omnigent modes. Omnigent gateway credentials are also passed through to worker containers.
 
 Required Langfuse tracing:
 
@@ -80,4 +84,4 @@ Required Langfuse tracing:
 - `LANGFUSE_SECRET_KEY`
 - `LANGFUSE_BASEURL` optional, defaults to Langfuse Cloud. `LANGFUSE_HOST` is also accepted and normalized for the OpenCode plugin.
 
-When both Langfuse keys are present, the worker enables OpenCode OpenTelemetry and `opencode-plugin-langfuse` in the generated runtime `opencode.json`.
+When both Langfuse keys are present, the worker still enables OpenCode OpenTelemetry for legacy Opencode mode, and it also traces Omnigent-backed runs through the shared session store.

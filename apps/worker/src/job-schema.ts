@@ -60,6 +60,7 @@ export function validateJob(value) {
       commentId: nullableNumber(job.target.commentId),
       actor: job.target.actor || "unknown",
       triggerText: job.target.triggerText || "",
+      planId: typeof job.target.planId === "string" ? job.target.planId : null,
     },
     agent: {
       mode: job.agent.mode || "echo",
@@ -67,6 +68,11 @@ export function validateJob(value) {
       agentName: job.agent.agentName || "build",
       timeoutSeconds: nullableNumber(job.agent.timeoutSeconds) || 60,
       workspaceDir: job.agent.workspaceDir || null,
+      omnigent: {
+        apiBaseUrl: job.agent.omnigent?.apiBaseUrl || null,
+        agentName: job.agent.omnigent?.agentName || job.agent.agentName || "build",
+        timeoutSeconds: nullableNumber(job.agent.omnigent?.timeoutSeconds) || nullableNumber(job.agent.timeoutSeconds) || 60,
+      },
       opencode: {
         apiBaseUrl: job.agent.opencode?.apiBaseUrl || null,
         startServer: job.agent.opencode?.startServer ?? true,

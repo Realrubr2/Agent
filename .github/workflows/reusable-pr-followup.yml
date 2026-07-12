@@ -19,9 +19,9 @@ on:
         type: string
         default: OWNER,MEMBER,COLLABORATOR
     secrets:
-      OPENROUTER_API_KEY:
+      OMNIGENT_BASE_URL:
         required: false
-      OPENAI_API_KEY:
+      OMNIGENT_AUTH_TOKEN:
         required: false
       LANGFUSE_PUBLIC_KEY:
         required: false
@@ -50,34 +50,18 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENAI_API_KEY || vars.OPENROUTER_API_KEY || vars.OPENAI_API_KEY }}
+      OMNIGENT_BASE_URL: ${{ secrets.OMNIGENT_BASE_URL || vars.OMNIGENT_BASE_URL }}
+      OMNIGENT_AUTH_TOKEN: ${{ secrets.OMNIGENT_AUTH_TOKEN || vars.OMNIGENT_AUTH_TOKEN }}
+      OMNIGENT_AGENT_NAME: ${{ vars.OMNIGENT_AGENT_NAME }}
+      OMNIGENT_TIMEOUT_SECONDS: ${{ vars.OMNIGENT_TIMEOUT_SECONDS }}
       LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY || vars.LANGFUSE_PUBLIC_KEY }}
       LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY || vars.LANGFUSE_SECRET_KEY }}
       LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST || vars.LANGFUSE_HOST }}
       AGENT_ALLOWED_ASSOCIATIONS: ${{ inputs.allowed_associations }}
       provider_model: ${{ vars.provider_model }}
     steps:
-      - name: Resolve PR branch
-        id: branch
-        uses: actions/github-script@v7
-        with:
-          script: |
-            const pr = await github.rest.pulls.get({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              pull_number: context.issue.number,
-            });
-            if (pr.data.head.repo.full_name !== `${context.repo.owner}/${context.repo.repo}`) {
-              core.setFailed("Refusing to update a pull request branch from a fork.");
-              return;
-            }
-            core.setOutput("head_ref", pr.data.head.ref);
-
-      - name: Checkout target PR branch
+      - name: Checkout target repository
         uses: actions/checkout@v4
-        with:
-          ref: ${{ steps.branch.outputs.head_ref }}
-          fetch-depth: 0
 
       - name: Checkout reusable agent
         uses: actions/checkout@v4
@@ -92,44 +76,21 @@ jobs:
       - name: Validate required environment
         run: node .agent/src/agent-glue.mjs require-env
 
-      - name: Install bundled skills
-        run: |
-          mkdir -p "$HOME/.opencode/skills"
-          cp -R .agent/skills/code-review "$HOME/.opencode/skills/code-review"
-          cp -R .agent/skills/control-ui "$HOME/.opencode/skills/control-ui"
-          cp -R .agent/skills/mise-typescript-starter "$HOME/.opencode/skills/mise-typescript-starter"
-
-      - name: Prepare Opencode prompt
+      - name: Prepare Omnigent prompt
         id: prompt
         run: node .agent/src/agent-glue.mjs prepare-followup
 
       - name: Trace follow-up start
         run: node .agent/src/agent-glue.mjs trace followup_start ok
 
-      - name: Run Opencode follow-up
-        uses: anomalyco/opencode/github@latest
-        env:
-          OPENROUTER_API_KEY: ${{ env.OPENROUTER_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          model: ${{ env.provider_model }}
-          prompt: ${{ steps.prompt.outputs.prompt }}
-          use_github_token: true
-
-      - name: Commit and push follow-up changes
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "No follow-up changes to commit."
-          else
-            git commit -m "chore(agent): apply PR follow-up"
-            git push origin HEAD:${{ steps.branch.outputs.head_ref }}
-          fi
+      - name: Run Omnigent follow-up
+        id: omnigent
+        run: node .agent/src/agent-glue.mjs run-followup
 
       - name: Post follow-up status
         if: always()
+        env:
+          CHANGED: ${{ steps.omnigent.outputs.changed }}
         run: node .agent/src/agent-glue.mjs post-followup
 
       - name: Trace follow-up result

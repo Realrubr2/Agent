@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { parseCommand } from "../dist/commands.js";
 import { loadConfig, validateRequiredServiceEnv } from "../dist/config.js";
-import { buildWorkerJob, extractLatestPlan } from "../dist/jobs.js";
+import { buildWorkerJob, extractLatestPlan, extractLatestPlanMetadata } from "../dist/jobs.js";
 import { handleGitHubEvent, verifySignature } from "../dist/webhook.js";
 
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -54,10 +54,20 @@ test("extractLatestPlan strips marker from newest plan comment", () => {
   const plan = extractLatestPlan([
     { body: "not a plan" },
     { body: "First plan\n<!-- agent-plan:{\"id\":1} -->" },
-    { body: "Latest plan\n<!-- agent-plan:{\"id\":2} -->" },
+    { body: "Latest plan\n<!-- agent-plan:{\"id\":2} -->\n<!-- agent-session:{\"session_id\":\"session_demo\"} -->" },
   ]);
 
   assert.equal(plan, "Latest plan");
+});
+
+test("extractLatestPlanMetadata returns plan and session markers from newest plan comment", () => {
+  const metadata = extractLatestPlanMetadata([
+    { body: "First plan\n<!-- agent-plan:{\"plan_id\":\"old\"} -->" },
+    { body: "Latest plan\n<!-- agent-plan:{\"plan_id\":\"plan_123\"} -->\n<!-- agent-session:{\"session_id\":\"session_demo_123\"} -->" },
+  ]);
+
+  assert.equal(metadata.plan.plan_id, "plan_123");
+  assert.equal(metadata.session.session_id, "session_demo_123");
 });
 
 test("buildWorkerJob creates normalized worker input", async () => {
@@ -92,20 +102,24 @@ test("loadConfig includes Langfuse env passthrough names", () => {
 });
 
 test("validateRequiredServiceEnv rejects missing production credentials", () => {
-  const config = loadConfig({});
+  const config = loadConfig({
+    ORCHESTRATOR_AGENT_MODE: "omnigent",
+  });
 
   assert.throws(
     () => validateRequiredServiceEnv(config, {}),
-    /Missing required service environment: OPENROUTER_API_KEY, GITHUB_TOKEN or GH_TOKEN, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY/,
+    /Missing required service environment: GITHUB_TOKEN or GH_TOKEN, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY, OMNIGENT_BASE_URL, OMNIGENT_AUTH_TOKEN/,
   );
 });
 
 test("validateRequiredServiceEnv accepts required service credentials", () => {
   const env = {
-    OPENROUTER_API_KEY: "sk-or-test",
+    ORCHESTRATOR_AGENT_MODE: "omnigent",
     GITHUB_TOKEN: "github_pat_test",
     LANGFUSE_PUBLIC_KEY: "pk-lf-test",
     LANGFUSE_SECRET_KEY: "sk-lf-test",
+    OMNIGENT_BASE_URL: "https://omnigent.example",
+    OMNIGENT_AUTH_TOKEN: "omnigent-token",
   };
   const config = loadConfig(env);
 
@@ -152,6 +166,38 @@ test("buildWorkerJob uses openrouter for plan and opencode for implementation by
   assert.equal(approveJob.agent.model, "openrouter/z-ai/glm-4.7-flash");
 });
 
+test("buildWorkerJob reuses one stable session id for plan and approve in omnigent mode", async () => {
+  const payload = await samplePayload();
+  const config = loadConfig({
+    ORCHESTRATOR_AGENT_MODE: "omnigent",
+    ORCHESTRATOR_AGENT_MODEL: "openrouter/z-ai/glm-4.7-flash",
+    AGENT_ALLOWED_ASSOCIATIONS: "OWNER",
+    ORCHESTRATOR_COMMAND_PREFIXES: "webhook-agent",
+    OMNIGENT_BASE_URL: "https://omnigent.example",
+    OMNIGENT_AUTH_TOKEN: "omnigent-token",
+  });
+  const planJob = buildWorkerJob({
+    event: payload,
+    command: parseCommand("/webhook-agent plan", config.commandPrefixes),
+    config,
+  });
+  const approveJob = buildWorkerJob({
+    event: await samplePayload({ comment: { body: "/webhook-agent approve" } }),
+    command: parseCommand("/webhook-agent approve", config.commandPrefixes),
+    config,
+    latestPlan: "Plan text",
+    latestPlanMeta: {
+      plan: { plan_id: "plan_123" },
+      session: { session_id: planJob.sessionId, omnigent_session_id: planJob.sessionId },
+    },
+  });
+
+  assert.equal(planJob.agent.mode, "omnigent");
+  assert.equal(approveJob.agent.mode, "omnigent");
+  assert.equal(planJob.sessionId, approveJob.sessionId);
+  assert.equal(approveJob.target.planId, "plan_123");
+});
+
 test("handleGitHubEvent launches worker for trusted plan command", async () => {
   const payload = await samplePayload();
   const github = new FakeGitHub();
@@ -180,6 +226,7 @@ test("handleGitHubEvent launches worker for trusted plan command", async () => {
   assert.match(github.createdComments[0].body, /<!-- agent-orchestrator -->/);
   assert.match(github.createdComments[1].body, /worker finished/);
   assert.match(github.createdComments[1].body, /<!-- agent-plan:/);
+  assert.match(github.createdComments[1].body, /<!-- agent-session:/);
 });
 
 test("handleGitHubEvent ignores orchestrator comments", async () => {

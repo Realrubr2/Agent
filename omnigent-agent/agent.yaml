@@ -1,0 +1,11 @@
+name: github-issue-agent
+version: 1
+entrypoint: instructions.md
+description: >
+  A GitHub issue-to-PR coding agent used by the reusable GitHub Actions glue in
+  this repository. It plans issues, implements approved work, and applies PR
+  follow-up requests while preserving GitHub-facing workflow behavior.
+skills:
+  - skills/mise-typescript-starter/SKILL.md
+  - skills/code-review/SKILL.md
+  - skills/control-ui/SKILL.md

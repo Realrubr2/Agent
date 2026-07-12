@@ -3,6 +3,8 @@ FROM node:20-bookworm-slim AS build
 WORKDIR /app
 COPY package.json ./
 COPY apps/worker ./apps/worker
+COPY omnigent-agent ./omnigent-agent
+COPY skills ./skills
 RUN node apps/worker/scripts/build.mjs
 
 FROM node:20-bookworm-slim
@@ -29,5 +31,7 @@ ENV NO_PROXY=127.0.0.1,localhost
 
 COPY --from=build /app/apps/worker/dist ./apps/worker/dist
 COPY --from=build /app/apps/worker/examples ./apps/worker/examples
+COPY --from=build /app/omnigent-agent ./omnigent-agent
+COPY --from=build /app/skills ./skills
 
 CMD ["node", "apps/worker/dist/main.js"]

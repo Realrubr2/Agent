@@ -1,14 +1,18 @@
 import crypto from "node:crypto";
 
 const PLAN_MARKER = "<!-- agent-plan:";
+const SESSION_MARKER = "<!-- agent-session:";
 
-export function buildWorkerJob({ event, command, config, latestPlan = "" }) {
+export function buildWorkerJob({ event, command, config, latestPlan = "", latestPlanMeta = null }) {
   const repository = event.repository || {};
   const issue = event.issue || {};
   const actor = event.comment?.user?.login || event.sender?.login || issue.user?.login || "unknown";
   const now = Date.now();
   const issueOrPrNumber = issue.number || 0;
   const isPr = Boolean(issue.pull_request);
+  const sessionMeta = command.action === "improve"
+    ? extractSessionMetadata(issue.body || "")
+    : extractLatestSessionMeta(latestPlanMeta, issue.body || "");
   const seed = [
     repository.full_name || "unknown",
     issueOrPrNumber,
@@ -17,7 +21,9 @@ export function buildWorkerJob({ event, command, config, latestPlan = "" }) {
     now,
   ].join(":");
   const id = idFrom(seed).slice(0, 12);
-  const sessionId = sessionIdFor(repository.full_name, issueOrPrNumber, command.action);
+  const sessionId = sessionMeta?.session_id
+    || sessionMeta?.omnigent_session_id
+    || sessionIdFor(repository.full_name, issueOrPrNumber);
 
   const agentSettings = agentSettingsForAction(config, command.action);
 
@@ -41,13 +47,19 @@ export function buildWorkerJob({ event, command, config, latestPlan = "" }) {
       commentId: event.comment?.id || null,
       actor,
       triggerText: event.comment?.body || issue.body || "",
+      planId: latestPlanMeta?.plan?.plan_id || sessionMeta?.plan_id || null,
     },
     agent: {
       mode: agentSettings.mode,
       model: agentSettings.model,
       agentName: config.agentName,
-      timeoutSeconds: config.opencodeTimeoutSeconds,
+      timeoutSeconds: timeoutForMode(config, agentSettings.mode),
       workspaceDir: config.workerWorkspaceDir || null,
+      omnigent: {
+        apiBaseUrl: config.omnigentBaseUrl || null,
+        agentName: config.omnigentAgentName || config.agentName,
+        timeoutSeconds: config.omnigentTimeoutSeconds,
+      },
       opencode: {
         startServer: true,
       },
@@ -78,7 +90,17 @@ function agentSettingsForAction(config, action) {
 export function planMarker(job) {
   return `${PLAN_MARKER}${JSON.stringify({
     job_id: job.jobId,
+    plan_id: job.jobId,
     session_id: job.sessionId,
+  })} -->`;
+}
+
+export function sessionMarker(job) {
+  return `${SESSION_MARKER}${JSON.stringify({
+    issue: job.target.issueNumber || null,
+    plan_id: job.target.planId || job.jobId,
+    session_id: job.sessionId,
+    omnigent_session_id: job.sessionId,
   })} -->`;
 }
 
@@ -109,7 +131,6 @@ export function buildPrompt({ event, command, latestPlan = "" }) {
       "You are the implementation phase of a GitHub issue-to-PR coding agent.",
       "",
       "Implement the approved plan for this issue. Keep changes focused and avoid unrelated refactors.",
-      "Work only inside the current repository checkout. Do not create, inspect, or modify sibling or parent directories.",
       "",
       `Repository: ${repository}`,
       `Issue: #${issue.number || "unknown"} ${issue.title || ""}`,
@@ -129,7 +150,6 @@ export function buildPrompt({ event, command, latestPlan = "" }) {
     "You are updating an existing agent-created pull request based on reviewer feedback.",
     "",
     "Apply only the requested improvement. Keep the PR branch focused.",
-    "Work only inside the current repository checkout. Do not create, inspect, or modify sibling or parent directories.",
     "",
     `Repository: ${repository}`,
     `Pull request: #${issue.number || "unknown"} ${issue.title || ""}`,
@@ -144,14 +164,52 @@ export function extractLatestPlan(comments) {
     .filter((comment) => typeof comment.body === "string" && comment.body.includes(PLAN_MARKER));
   const latest = plans.at(-1);
   if (!latest) return "";
-  return latest.body.replace(/<!-- agent-plan:[\s\S]*?-->/g, "").trim();
+  return stripMarkers(latest.body);
 }
 
-function sessionIdFor(repositoryFullName, number, action) {
+export function extractLatestPlanMetadata(comments) {
+  const plans = (comments || [])
+    .filter((comment) => typeof comment.body === "string" && comment.body.includes(PLAN_MARKER));
+  const latest = plans.at(-1);
+  if (!latest) return null;
+  return {
+    plan: extractPlanMetadata(latest.body),
+    session: extractSessionMetadata(latest.body),
+    body: latest.body,
+  };
+}
+
+export function extractSessionMetadata(value) {
+  return extractMarker(value, SESSION_MARKER);
+}
+
+function extractPlanMetadata(value) {
+  return extractMarker(value, PLAN_MARKER);
+}
+
+function extractMarker(value, prefix) {
+  const escaped = String(prefix).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const match = new RegExp(`${escaped}([\\s\\S]*?)-->`, "g").exec(value || "");
+  if (!match) return null;
+  try {
+    return JSON.parse(match[1].trim());
+  } catch {
+    return null;
+  }
+}
+
+function stripMarkers(value) {
+  return String(value || "")
+    .replace(/<!-- agent-plan:[\s\S]*?-->/g, "")
+    .replace(/<!-- agent-session:[\s\S]*?-->/g, "")
+    .trim();
+}
+
+function sessionIdFor(repositoryFullName, number) {
   const slug = String(repositoryFullName || "unknown")
     .replace(/[^a-zA-Z0-9._-]+/g, "_")
     .replace(/^_+|_+$/g, "") || "unknown";
-  return `session_${slug}_${number || "event"}_${action}`;
+  return `session_${slug}_${number || "event"}`;
 }
 
 function fenced(value) {
@@ -160,4 +218,14 @@ function fenced(value) {
 
 function idFrom(value) {
   return crypto.createHash("sha256").update(value).digest("hex");
+}
+
+function timeoutForMode(config, mode) {
+  return ["omnigent", "omniagent"].includes(String(mode || "").toLowerCase())
+    ? config.omnigentTimeoutSeconds
+    : config.opencodeTimeoutSeconds;
+}
+
+function extractLatestSessionMeta(latestPlanMeta, issueBody) {
+  return latestPlanMeta?.session || extractSessionMetadata(issueBody);
 }

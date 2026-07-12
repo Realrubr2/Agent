@@ -8,7 +8,7 @@ export function loadConfig(env = process.env) {
     .map((value) => value.toUpperCase());
   const agentMode = env.ORCHESTRATOR_AGENT_MODE || env.AGENT_MODE || "echo";
   const agentModel = env.ORCHESTRATOR_AGENT_MODEL || env.provider_model || env.PROVIDER_MODEL || "local/echo";
-  const implementationMode = isOpenRouterMode(agentMode) ? "opencode" : agentMode;
+  const implementationMode = defaultImplementationMode(agentMode);
 
   return {
     host,
@@ -37,9 +37,14 @@ export function loadConfig(env = process.env) {
     githubApiBaseUrl: env.GITHUB_API_BASE_URL || "https://api.github.com",
     githubDryRun: booleanFrom(env.ORCHESTRATOR_GITHUB_DRY_RUN),
     providerEnvNames: listFrom(env.ORCHESTRATOR_PROVIDER_ENV || "OPENAI_API_KEY,ANTHROPIC_API_KEY,OPENROUTER_API_KEY"),
+    omnigentEnvNames: listFrom(env.ORCHESTRATOR_OMNIGENT_ENV || "OMNIGENT_BASE_URL,OMNIGENT_AUTH_TOKEN,OMNIGENT_AGENT_NAME,OMNIGENT_TIMEOUT_SECONDS"),
     langfuseEnvNames: listFrom(env.ORCHESTRATOR_LANGFUSE_ENV || "LANGFUSE_PUBLIC_KEY,LANGFUSE_SECRET_KEY,LANGFUSE_BASEURL,LANGFUSE_HOST"),
     workerTimeoutSeconds: numberFrom(env.ORCHESTRATOR_WORKER_TIMEOUT_SECONDS, 900),
     opencodeTimeoutSeconds: numberFrom(env.ORCHESTRATOR_OPENCODE_TIMEOUT_SECONDS, 900),
+    omnigentTimeoutSeconds: numberFrom(env.ORCHESTRATOR_OMNIGENT_TIMEOUT_SECONDS || env.OMNIGENT_TIMEOUT_SECONDS, 900),
+    omnigentBaseUrl: env.ORCHESTRATOR_OMNIGENT_BASE_URL || env.OMNIGENT_BASE_URL || "",
+    omnigentAuthToken: env.ORCHESTRATOR_OMNIGENT_AUTH_TOKEN || env.OMNIGENT_AUTH_TOKEN || "",
+    omnigentAgentName: env.ORCHESTRATOR_OMNIGENT_AGENT_NAME || env.OMNIGENT_AGENT_NAME || "github-issue-agent",
   };
 }
 
@@ -49,10 +54,12 @@ export function validateRequiredServiceEnv(config, env = process.env) {
   }
 
   const missing = [];
-  if (!env.OPENROUTER_API_KEY) missing.push("OPENROUTER_API_KEY");
   if (!config.githubToken) missing.push("GITHUB_TOKEN or GH_TOKEN");
   if (!env.LANGFUSE_PUBLIC_KEY) missing.push("LANGFUSE_PUBLIC_KEY");
   if (!env.LANGFUSE_SECRET_KEY) missing.push("LANGFUSE_SECRET_KEY");
+  if (usesOpenRouter(config) && !env.OPENROUTER_API_KEY) missing.push("OPENROUTER_API_KEY");
+  if (usesOmnigent(config) && !config.omnigentBaseUrl) missing.push("OMNIGENT_BASE_URL");
+  if (usesOmnigent(config) && !config.omnigentAuthToken) missing.push("OMNIGENT_AUTH_TOKEN");
 
   if (missing.length > 0) {
     throw new Error([
@@ -72,6 +79,23 @@ function allowMissingSecrets(env) {
 
 function isOpenRouterMode(value) {
   return ["openrouter", "openrouter-chat"].includes(String(value || "").toLowerCase());
+}
+
+function isOmnigentMode(value) {
+  return ["omnigent", "omniagent"].includes(String(value || "").toLowerCase());
+}
+
+function defaultImplementationMode(agentMode) {
+  if (isOpenRouterMode(agentMode)) return "opencode";
+  return agentMode;
+}
+
+function usesOpenRouter(config) {
+  return [config.agentMode, config.planAgentMode, config.implementationAgentMode].some((value) => isOpenRouterMode(value));
+}
+
+function usesOmnigent(config) {
+  return [config.agentMode, config.planAgentMode, config.implementationAgentMode].some((value) => isOmnigentMode(value));
 }
 
 function listFrom(value) {

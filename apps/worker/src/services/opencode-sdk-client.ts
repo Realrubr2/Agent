@@ -131,6 +131,7 @@ function normalizePromptResponse(response) {
 function sdkFetch(fetchImpl) {
   return async (request) => {
     try {
+      request.timeout = false;
       return await fetchImpl(request);
     } catch (error) {
       const url = new URL(request.url);

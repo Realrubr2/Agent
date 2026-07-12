@@ -19,9 +19,9 @@ on:
         type: string
         default: OWNER,MEMBER,COLLABORATOR
     secrets:
-      OPENROUTER_API_KEY:
+      OMNIGENT_BASE_URL:
         required: false
-      OPENAI_API_KEY:
+      OMNIGENT_AUTH_TOKEN:
         required: false
       LANGFUSE_PUBLIC_KEY:
         required: false
@@ -50,7 +50,10 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GITHUB_TOKEN: ${{ github.token }}
-      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY || secrets.OPENAI_API_KEY || vars.OPENROUTER_API_KEY || vars.OPENAI_API_KEY }}
+      OMNIGENT_BASE_URL: ${{ secrets.OMNIGENT_BASE_URL || vars.OMNIGENT_BASE_URL }}
+      OMNIGENT_AUTH_TOKEN: ${{ secrets.OMNIGENT_AUTH_TOKEN || vars.OMNIGENT_AUTH_TOKEN }}
+      OMNIGENT_AGENT_NAME: ${{ vars.OMNIGENT_AGENT_NAME }}
+      OMNIGENT_TIMEOUT_SECONDS: ${{ vars.OMNIGENT_TIMEOUT_SECONDS }}
       LANGFUSE_PUBLIC_KEY: ${{ secrets.LANGFUSE_PUBLIC_KEY || vars.LANGFUSE_PUBLIC_KEY }}
       LANGFUSE_SECRET_KEY: ${{ secrets.LANGFUSE_SECRET_KEY || vars.LANGFUSE_SECRET_KEY }}
       LANGFUSE_HOST: ${{ secrets.LANGFUSE_HOST || vars.LANGFUSE_HOST }}
@@ -75,13 +78,6 @@ jobs:
       - name: Validate required environment
         run: node .agent/src/agent-glue.mjs require-env
 
-      - name: Install bundled skills
-        run: |
-          mkdir -p "$HOME/.opencode/skills"
-          cp -R .agent/skills/code-review "$HOME/.opencode/skills/code-review"
-          cp -R .agent/skills/control-ui "$HOME/.opencode/skills/control-ui"
-          cp -R .agent/skills/mise-typescript-starter "$HOME/.opencode/skills/mise-typescript-starter"
-
       - name: Prepare implementation prompt
         id: prepare
         run: node .agent/src/agent-glue.mjs prepare-implement
@@ -89,34 +85,29 @@ jobs:
       - name: Trace implementation start
         run: node .agent/src/agent-glue.mjs trace implementation_start ok
 
-      - name: Run Opencode implementation
-        uses: anomalyco/opencode/github@latest
-        env:
-          OPENROUTER_API_KEY: ${{ env.OPENROUTER_API_KEY }}
-          GITHUB_TOKEN: ${{ github.token }}
-        with:
-          model: ${{ env.provider_model }}
-          prompt: ${{ steps.prepare.outputs.prompt }}
-          use_github_token: true
+      - name: Run Omnigent implementation
+        id: omnigent
+        run: node .agent/src/agent-glue.mjs run-implement
 
       - name: Build PR body
         id: pr_body
+        env:
+          PLAN_ID: ${{ steps.prepare.outputs.plan_id }}
+          OMNIGENT_SESSION_ID: ${{ steps.omnigent.outputs.omnigent_session_id }}
         run: node .agent/src/agent-glue.mjs build-pr-body
 
       - name: Create pull request
         id: cpr
-        uses: peter-evans/create-pull-request@v6
-        with:
-          token: ${{ github.token }}
-          commit-message: "feat(agent): implement issue #${{ steps.prepare.outputs.issue_number }}"
-          branch: ${{ steps.prepare.outputs.branch }}
-          title: "Agent implementation for #${{ steps.prepare.outputs.issue_number }}"
-          body-path: ${{ steps.pr_body.outputs.body_path }}
+        env:
+          BRANCH: ${{ steps.omnigent.outputs.branch }}
+          CHANGED: ${{ steps.omnigent.outputs.changed }}
+        run: node .agent/src/agent-glue.mjs create-pr
 
       - name: Post implementation status
         if: always()
         env:
-          PR_URL: ${{ steps.cpr.outputs.pull-request-url }}
+          PR_URL: ${{ steps.cpr.outputs.pull_request_url }}
+          CHANGED: ${{ steps.omnigent.outputs.changed }}
         run: node .agent/src/agent-glue.mjs post-implementation
 
       - name: Trace implementation result

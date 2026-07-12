@@ -1,7 +1,7 @@
 import crypto from "node:crypto";
 import http from "node:http";
 import { parseCommand, eventActor, eventAssociation, eventCommandSource, isPullRequestEvent, isTrustedAssociation } from "./commands.js";
-import { extractLatestPlan, buildWorkerJob, planMarker } from "./jobs.js";
+import { extractLatestPlan, extractLatestPlanMetadata, buildWorkerJob, planMarker, sessionMarker } from "./jobs.js";
 
 const ORCHESTRATOR_COMMENT_MARKER = "<!-- agent-orchestrator -->";
 
@@ -87,7 +87,8 @@ export async function handleGitHubEvent({ eventName, payload, config, github, la
     ? await github.listIssueComments(repositoryFullName, payload.issue.number)
     : [];
   const latestPlan = extractLatestPlan(comments);
-  const job = buildWorkerJob({ event: payload, command, config, latestPlan });
+  const latestPlanMeta = extractLatestPlanMetadata(comments);
+  const job = buildWorkerJob({ event: payload, command, config, latestPlan, latestPlanMeta });
 
   await github.createIssueComment(repositoryFullName, payload.issue.number, markOrchestratorComment([
     `Agent ${command.action} request accepted.`,
@@ -103,6 +104,7 @@ export async function handleGitHubEvent({ eventName, payload, config, github, la
       "",
       result.stdout ? fenced(result.stdout.slice(0, 4000)) : "",
       command.action === "plan" ? planMarker(job) : "",
+      command.action === "plan" ? sessionMarker(job) : "",
       result.stderr ? `stderr:\n${fenced(result.stderr.slice(0, 4000))}` : "",
     ].filter(Boolean).join("\n")));
     return { accepted: true, jobId: job.jobId, sessionId: job.sessionId, status: result.status };

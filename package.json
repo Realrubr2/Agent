@@ -3,13 +3,14 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "GitHub Actions glue for an issue-to-PR opencode agent with Langfuse workflow tracing.",
+  "description": "GitHub Actions glue for an issue-to-PR Omnigent-backed agent with Langfuse workflow tracing.",
   "dependencies": {
     "@opencode-ai/sdk": "1.17.0"
   },
   "scripts": {
     "check": "mise run check",
     "test": "mise run test",
+    "glue:test": "mise run glue:test",
     "worker:build": "mise run worker:build",
     "worker:dev": "mise run worker:dev",
     "worker:test": "mise run worker:test",
