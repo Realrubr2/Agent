@@ -1,0 +1,25 @@
+{
+  "name": "@agent/frontend-screenshot-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mastra MCP server for capturing frontend screenshots with Playwright.",
+  "main": "dist/index.js",
+  "bin": {
+    "frontend-screenshot-mcp": "dist/stdio.js"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node dist/stdio.js",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@mastra/core": "^1.50.1",
+    "@mastra/mcp": "^1.13.1",
+    "playwright": "^1.61.1",
+    "zod": "^4.4.3"
+  }
+}
