@@ -3,22 +3,24 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Warmtepomp keuzehulp</title>
+  <title>Warmtepomp of cv-ketel calculator</title>
   <style>
     :root {
       color-scheme: light;
-      --ink: #1b2024;
-      --muted: #61707a;
-      --line: #d9e1e5;
-      --paper: #f6f7f4;
+      --ink: #172027;
+      --muted: #64717b;
+      --soft: #f3f5f1;
       --panel: #ffffff;
-      --panel-2: #eef6f3;
-      --green: #1e7f62;
-      --green-2: #9bd2bd;
-      --blue: #2d6cdf;
-      --coral: #d8694c;
-      --yellow: #e2b94e;
-      --shadow: 0 18px 46px rgba(27, 32, 36, 0.08);
+      --line: #d9dfdf;
+      --green: #14745b;
+      --green-soft: #e5f3ee;
+      --blue: #2767c7;
+      --blue-soft: #e8f0fb;
+      --amber: #c7921d;
+      --amber-soft: #fbf0ce;
+      --coral: #c75c42;
+      --coral-soft: #f8e5df;
+      --shadow: 0 18px 44px rgba(23, 32, 39, 0.08);
       --radius: 8px;
     }
 
@@ -26,15 +28,11 @@
       box-sizing: border-box;
     }
 
-    html {
-      scroll-behavior: smooth;
-    }
-
     body {
       margin: 0;
       background:
-        linear-gradient(180deg, rgba(238, 246, 243, 0.85), rgba(246, 247, 244, 0) 360px),
-        var(--paper);
+        linear-gradient(180deg, rgba(232, 240, 251, 0.78), rgba(243, 245, 241, 0) 360px),
+        var(--soft);
       color: var(--ink);
       font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       line-height: 1.45;
@@ -51,43 +49,44 @@
     }
 
     .shell {
-      width: min(1220px, calc(100% - 32px));
+      width: min(1240px, calc(100% - 32px));
       margin: 0 auto;
     }
 
     header {
-      padding: 28px 0 20px;
+      padding: 24px 0 14px;
     }
 
-    .topbar {
-      display: flex;
+    .top {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 260px;
+      gap: 18px;
       align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      margin-bottom: 26px;
+      margin-bottom: 18px;
     }
 
     .brand {
       display: flex;
+      gap: 14px;
       align-items: center;
-      gap: 12px;
       min-width: 0;
     }
 
     .mark {
       display: grid;
       place-items: center;
-      width: 44px;
-      height: 44px;
-      border: 1px solid rgba(30, 127, 98, 0.22);
+      flex: 0 0 auto;
+      width: 48px;
+      height: 48px;
+      border: 1px solid rgba(20, 116, 91, 0.22);
       border-radius: var(--radius);
       background: #fff;
-      box-shadow: 0 10px 24px rgba(30, 127, 98, 0.1);
+      box-shadow: 0 8px 24px rgba(20, 116, 91, 0.12);
     }
 
     .mark svg {
-      width: 30px;
-      height: 30px;
+      width: 34px;
+      height: 34px;
     }
 
     h1,
@@ -99,194 +98,192 @@
 
     h1 {
       margin-bottom: 4px;
-      font-size: clamp(1.75rem, 3.2vw, 3.2rem);
-      line-height: 1.04;
+      font-size: 2.45rem;
+      line-height: 1.05;
       letter-spacing: 0;
     }
 
     h2 {
       margin-bottom: 12px;
-      font-size: 1.2rem;
+      font-size: 1.15rem;
       letter-spacing: 0;
     }
 
     h3 {
-      margin-bottom: 8px;
+      margin-bottom: 6px;
       font-size: 0.98rem;
       letter-spacing: 0;
     }
 
-    .subtitle {
-      max-width: 780px;
-      margin: 0;
+    .subtitle,
+    .small {
       color: var(--muted);
+    }
+
+    .subtitle {
+      max-width: 760px;
+      margin-bottom: 0;
       font-size: 1rem;
     }
 
-    .pill {
+    .source-chip {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      max-width: 100%;
       min-height: 34px;
       padding: 6px 10px;
       border: 1px solid var(--line);
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.82);
       color: var(--muted);
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
-    .hero-grid {
+    .hero {
       display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.7fr);
+      grid-template-columns: minmax(0, 1fr) 280px;
       gap: 18px;
       align-items: stretch;
     }
 
-    .hero-copy,
-    .snapshot {
-      min-width: 0;
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
     }
 
-    .snapshot {
+    .card,
+    .panel,
+    .visual {
+      min-width: 0;
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.8);
-      box-shadow: var(--shadow);
-      padding: 16px;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 12px 34px rgba(23, 32, 39, 0.06);
     }
 
-    .home-visual {
+    .card {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .mini-house {
+      gap: 8px;
+      min-height: 168px;
+      padding: 14px;
       position: relative;
-      min-height: 118px;
-      border: 1px solid #cddbd6;
-      border-radius: var(--radius);
-      background:
-        linear-gradient(90deg, rgba(45, 108, 223, 0.08) 0 50%, rgba(30, 127, 98, 0.1) 50%),
-        #fff;
       overflow: hidden;
     }
 
-    .mini-house::before {
-      content: "";
-      position: absolute;
-      left: 18px;
-      top: 22px;
-      width: 80px;
-      height: 58px;
-      border: 3px solid #25313a;
-      border-top: 0;
-      background: #fdfefe;
-      transform: translateY(18px);
+    .card.best {
+      border-color: rgba(20, 116, 91, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(20, 116, 91, 0.1), var(--shadow);
     }
 
-    .mini-house::after {
-      content: "";
-      position: absolute;
-      left: 10px;
-      top: 28px;
-      width: 96px;
-      height: 96px;
-      border-left: 3px solid #25313a;
-      border-top: 3px solid #25313a;
-      transform: rotate(45deg);
-      background: rgba(226, 185, 78, 0.12);
+    .card.current {
+      background: #fdfdfb;
     }
 
-    .heat-line {
-      position: absolute;
-      right: 16px;
-      bottom: 18px;
-      width: 84px;
-      height: 10px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--coral), var(--yellow), var(--green));
-    }
-
-    .heat-line::before,
-    .heat-line::after {
-      content: "";
-      position: absolute;
-      top: -16px;
-      width: 42px;
-      height: 42px;
-      border: 2px solid rgba(30, 127, 98, 0.35);
-      border-radius: 50%;
-    }
-
-    .heat-line::before {
-      left: -10px;
-    }
-
-    .heat-line::after {
-      right: -12px;
-      border-color: rgba(216, 105, 76, 0.36);
-    }
-
-    .meter-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .meter {
-      min-width: 0;
-      padding: 10px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fff;
-    }
-
-    .meter span {
-      display: block;
+    .kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 24px;
       color: var(--muted);
       font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0;
     }
 
-    .meter strong {
+    .big {
       display: block;
-      margin-top: 2px;
-      font-size: 1rem;
+      font-size: 1.95rem;
+      line-height: 1;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
     }
 
-    main {
-      padding: 8px 0 40px;
-    }
-
-    .section {
-      margin-top: 18px;
-    }
-
-    .grid {
+    .metric {
       display: grid;
-      grid-template-columns: minmax(0, 0.95fr) minmax(360px, 1.05fr);
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+      align-items: baseline;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    .metric strong {
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      max-width: 100%;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #eef2f3;
+      color: #55636c;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.green {
+      background: var(--green-soft);
+      color: #0f5b46;
+    }
+
+    .badge.blue {
+      background: var(--blue-soft);
+      color: #1d559f;
+    }
+
+    .badge.amber {
+      background: var(--amber-soft);
+      color: #755814;
+    }
+
+    .badge.coral {
+      background: var(--coral-soft);
+      color: #973c28;
+    }
+
+    .visual {
+      display: grid;
+      place-items: center;
+      min-height: 168px;
+      padding: 12px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .visual svg {
+      width: 100%;
+      max-width: 240px;
+      height: auto;
+    }
+
+    main {
+      padding: 14px 0 38px;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr);
       gap: 18px;
       align-items: start;
     }
 
     .panel {
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 10px 32px rgba(27, 32, 36, 0.05);
       padding: 16px;
     }
 
-    .panel.soft {
-      background: var(--panel-2);
+    .panel + .panel {
+      margin-top: 14px;
     }
 
-    .input-grid {
+    .form-grid {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
@@ -294,7 +291,7 @@
 
     label {
       display: grid;
-      gap: 7px;
+      gap: 6px;
       min-width: 0;
       color: var(--muted);
       font-size: 0.83rem;
@@ -309,7 +306,7 @@
       width: 100%;
       min-width: 0;
       height: 42px;
-      border: 1px solid #cbd6db;
+      border: 1px solid #cbd5d9;
       border-radius: var(--radius);
       background: #fff;
       color: var(--ink);
@@ -317,16 +314,16 @@
     }
 
     input[type="range"] {
-      height: 30px;
+      height: 32px;
       padding: 0;
       accent-color: var(--green);
     }
 
     .range-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 60px;
-      align-items: center;
+      grid-template-columns: minmax(0, 1fr) 62px;
       gap: 10px;
+      align-items: center;
     }
 
     .range-value {
@@ -341,102 +338,85 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .segmented {
+    .checks {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
-      margin-top: 2px;
     }
 
-    .segmented button,
-    .action {
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fff;
-      color: var(--ink);
-      min-height: 40px;
-      padding: 8px 10px;
-      cursor: pointer;
-    }
-
-    .segmented button.active,
-    .action.primary {
-      border-color: rgba(30, 127, 98, 0.45);
-      background: #e5f3ee;
-      color: #0f5e45;
-      font-weight: 700;
-    }
-
-    .result-grid {
+    .check {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: 22px minmax(0, 1fr);
+      gap: 8px;
+      align-items: start;
+      color: var(--ink);
+      font-size: 0.9rem;
     }
 
-    .result-card {
-      min-width: 0;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fff;
-      padding: 14px;
+    .check input {
+      width: 18px;
+      height: 18px;
+      margin: 2px 0 0;
+      accent-color: var(--green);
     }
 
-    .result-card.best {
-      border-color: rgba(30, 127, 98, 0.55);
-      box-shadow: inset 0 0 0 1px rgba(30, 127, 98, 0.1);
+    .advice {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 18px;
+      border-color: rgba(20, 116, 91, 0.24);
+      background: #f7fbf8;
     }
 
-    .result-card .kicker {
+    .advice-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      min-height: 22px;
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
+      gap: 12px;
     }
 
-    .big {
-      display: block;
-      margin: 8px 0 4px;
-      font-size: clamp(1.35rem, 2vw, 2rem);
-      line-height: 1;
-      font-weight: 800;
+    .advice strong {
+      font-size: 1.22rem;
+    }
+
+    .compare-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      min-width: 760px;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: right;
+      vertical-align: top;
       font-variant-numeric: tabular-nums;
     }
 
-    .small {
+    th:first-child,
+    td:first-child {
+      text-align: left;
+      font-variant-numeric: normal;
+    }
+
+    th {
       color: var(--muted);
-      font-size: 0.84rem;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      background: #f8faf9;
+      letter-spacing: 0;
     }
 
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      min-height: 24px;
-      padding: 4px 8px;
-      border-radius: 999px;
-      background: #f0f4f6;
-      color: var(--muted);
-      font-size: 0.76rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .badge.green {
-      background: #e1f2ec;
-      color: #17634d;
-    }
-
-    .badge.coral {
-      background: #f8e6df;
-      color: #9c412b;
-    }
-
-    .badge.yellow {
-      background: #fbf0cf;
-      color: #755914;
+    tr:last-child td {
+      border-bottom: 0;
     }
 
     .bars {
@@ -447,15 +427,14 @@
 
     .bar-row {
       display: grid;
-      grid-template-columns: 116px minmax(0, 1fr) 92px;
-      align-items: center;
+      grid-template-columns: 126px minmax(0, 1fr) 92px;
       gap: 10px;
+      align-items: center;
       color: var(--muted);
-      font-size: 0.84rem;
+      font-size: 0.86rem;
     }
 
     .bar-track {
-      position: relative;
       height: 14px;
       border-radius: 999px;
       background: #e8eef0;
@@ -463,12 +442,15 @@
     }
 
     .bar-fill {
-      position: absolute;
-      inset: 0 auto 0 0;
+      display: block;
       width: 0;
+      height: 100%;
       border-radius: inherit;
-      background: var(--blue);
       transition: width 180ms ease;
+    }
+
+    .bar-fill.current {
+      background: #788894;
     }
 
     .bar-fill.cv {
@@ -476,152 +458,33 @@
     }
 
     .bar-fill.hybrid {
-      background: var(--yellow);
+      background: var(--amber);
     }
 
     .bar-fill.electric {
       background: var(--green);
     }
 
-    .insight {
+    .notes {
       display: grid;
       gap: 10px;
-      margin-top: 14px;
-      padding: 12px;
-      border: 1px solid rgba(30, 127, 98, 0.24);
-      border-radius: var(--radius);
-      background: #f6fbf9;
+      margin-top: 16px;
     }
 
-    .insight strong {
-      display: block;
-    }
-
-    .catalog {
+    .note {
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-      margin-top: 12px;
-    }
-
-    .pump {
-      display: grid;
-      gap: 8px;
-      min-width: 0;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      background: #fff;
-    }
-
-    .pump strong {
-      line-height: 1.25;
-    }
-
-    .pump .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .pump dl {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px 10px;
-      margin: 0;
-      color: var(--muted);
-      font-size: 0.82rem;
-    }
-
-    .pump dt,
-    .pump dd {
-      margin: 0;
-      min-width: 0;
-    }
-
-    .pump dd {
-      color: var(--ink);
-      text-align: right;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .two-col {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .formula {
-      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
       gap: 10px;
-      padding: 14px;
-      border: 1px solid #cbded7;
-      border-radius: var(--radius);
-      background: #fff;
-    }
-
-    .formula code {
-      display: block;
-      overflow-x: auto;
       padding: 10px;
-      border-radius: var(--radius);
-      background: #1f292d;
-      color: #f7fbf9;
-      font-size: 0.9rem;
-      white-space: nowrap;
-    }
-
-    .checklist {
-      display: grid;
-      gap: 8px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .checklist li {
-      display: grid;
-      grid-template-columns: 22px minmax(0, 1fr);
-      gap: 8px;
-      align-items: start;
-      color: var(--muted);
-      font-size: 0.9rem;
-    }
-
-    .checklist span:first-child {
-      display: grid;
-      place-items: center;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      background: #e3f2ec;
-      color: #17634d;
-      font-weight: 800;
-      font-size: 0.74rem;
-    }
-
-    details {
       border: 1px solid var(--line);
       border-radius: var(--radius);
       background: #fff;
-      padding: 12px;
+      color: var(--muted);
+      font-size: 0.88rem;
     }
 
-    summary {
-      cursor: pointer;
-      font-weight: 700;
-    }
-
-    pre {
-      max-height: 280px;
-      overflow: auto;
-      margin: 12px 0 0;
-      padding: 12px;
-      border-radius: var(--radius);
-      background: #1f292d;
-      color: #f7fbf9;
-      font-size: 0.78rem;
+    .note strong {
+      color: var(--ink);
     }
 
     footer {
@@ -634,66 +497,57 @@
       display: flex;
       flex-wrap: wrap;
       gap: 8px 14px;
-      margin: 8px 0 0;
+      margin-top: 8px;
     }
 
-    .sr-only {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      padding: 0;
-      margin: -1px;
-      overflow: hidden;
-      clip: rect(0, 0, 0, 0);
-      white-space: nowrap;
-      border: 0;
-    }
-
-    @media (max-width: 980px) {
-      .hero-grid,
-      .grid,
-      .two-col {
+    @media (max-width: 1060px) {
+      .hero,
+      .layout,
+      .top {
         grid-template-columns: 1fr;
       }
 
-      .catalog,
-      .result-grid {
+      .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .visual {
+        min-height: 130px;
       }
     }
 
     @media (max-width: 680px) {
       .shell {
-        width: min(100% - 20px, 1220px);
+        width: min(100% - 20px, 1240px);
       }
 
-      header {
-        padding-top: 18px;
+      h1 {
+        font-size: 1.75rem;
       }
 
-      .topbar {
-        align-items: flex-start;
-        flex-direction: column;
-      }
-
-      .input-grid,
-      .catalog,
-      .result-grid,
-      .meter-grid,
-      .home-visual {
+      .summary-grid,
+      .form-grid {
         grid-template-columns: 1fr;
       }
 
-      .segmented {
-        grid-template-columns: 1fr;
+      .card {
+        min-height: 150px;
+      }
+
+      .big {
+        font-size: 1.65rem;
       }
 
       .bar-row {
-        grid-template-columns: 86px minmax(0, 1fr);
+        grid-template-columns: 92px minmax(0, 1fr);
       }
 
       .bar-row strong {
         grid-column: 1 / -1;
+      }
+
+      .note {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -701,502 +555,308 @@
 <body>
   <header>
     <div class="shell">
-      <div class="topbar">
+      <div class="top">
         <div class="brand">
           <div class="mark" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none">
-              <path d="M10 35 32 16l22 19" stroke="#1e7f62" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M18 34v20h28V34" stroke="#25313a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-              <path d="M27 54V42h10v12" stroke="#d8694c" stroke-width="5" stroke-linecap="round"/>
-              <path d="M11 21c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" stroke="#2d6cdf" stroke-width="4" stroke-linecap="round"/>
+              <path d="M9 34 32 16l23 18" stroke="#14745b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M18 33v21h28V33" stroke="#172027" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M27 54V42h10v12" stroke="#c75c42" stroke-width="5" stroke-linecap="round"/>
+              <path d="M11 22c4 0 4-5 8-5s4 5 8 5 4-5 8-5 4 5 8 5" stroke="#2767c7" stroke-width="4" stroke-linecap="round"/>
             </svg>
           </div>
           <div>
-            <h1>Warmtepomp keuzehulp</h1>
-            <p class="subtitle">Reken all-electric, hybride en cv-reparatie naast elkaar door met je eigen verbruik, lage-temperatuur-afgifte, offertes, subsidie en een Koevlaas-indicatie.</p>
+            <h1>Warmtepomp of cv-ketel</h1>
+            <p class="subtitle">Vergelijk huidige lasten, een nieuwe cv-ketel, hybride warmtepomp en full electric met je eigen energieprijzen en offertebedragen.</p>
           </div>
         </div>
-        <span class="pill">Scenario: oud huis naar label C+ met vloerverwarming</span>
+        <span class="source-chip">Startwaarden gebaseerd op RVO en Verbeterjehuis, modelprijzen door jou opgegeven</span>
       </div>
 
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <div class="result-grid" aria-label="Samenvatting">
-            <div class="result-card best">
-              <span class="kicker">Adviesrichting <span id="adviceBadge" class="badge green">rekent</span></span>
-              <strong id="adviceTitle" class="big">-</strong>
-              <span id="adviceText" class="small">Vul de waarden links aan met de maten van het nieuwe huis.</span>
-            </div>
-            <div class="result-card">
-              <span class="kicker">Koevlaas vermogen</span>
-              <strong id="koevlaasHero" class="big">-</strong>
-              <span id="capacityHero" class="small">Ontwerplast uit geschat ruimteverwarmingsgas.</span>
-            </div>
-            <div class="result-card">
-              <span class="kicker">Beste jaarlast</span>
-              <strong id="bestYearlyHero" class="big">-</strong>
-              <span id="bestYearlyText" class="small">Inclusief energieprijzen en vastrecht.</span>
-            </div>
-          </div>
+      <div class="hero">
+        <div class="summary-grid" aria-label="Maandlasten per scenario">
+          <article id="currentCard" class="card current">
+            <span class="kicker">Nu <span class="badge">huidig</span></span>
+            <strong id="currentMonthly" class="big">-</strong>
+            <span class="metric"><span>Per jaar</span><strong id="currentYearly">-</strong></span>
+            <span class="metric"><span>Gas/stroom</span><strong id="currentUse">-</strong></span>
+          </article>
+
+          <article id="cvCard" class="card">
+            <span class="kicker">Cv-ketel <span id="cvBadge" class="badge coral">upgrade</span></span>
+            <strong id="cvMonthly" class="big">-</strong>
+            <span class="metric"><span>Investering nu</span><strong id="cvInvestNow">-</strong></span>
+            <span class="metric"><span>Incl. afschrijving</span><strong id="cvMonthlyTotal">-</strong></span>
+          </article>
+
+          <article id="hybridCard" class="card">
+            <span class="kicker">Hybride <span id="hybridBadge" class="badge amber">check</span></span>
+            <strong id="hybridMonthly" class="big">-</strong>
+            <span class="metric"><span>Investering nu</span><strong id="hybridInvestNow">-</strong></span>
+            <span class="metric"><span>Incl. afschrijving</span><strong id="hybridMonthlyTotal">-</strong></span>
+          </article>
+
+          <article id="electricCard" class="card">
+            <span class="kicker">Full electric <span id="electricBadge" class="badge green">check</span></span>
+            <strong id="electricMonthly" class="big">-</strong>
+            <span class="metric"><span>Investering nu</span><strong id="electricInvestNow">-</strong></span>
+            <span class="metric"><span>Incl. afschrijving</span><strong id="electricMonthlyTotal">-</strong></span>
+          </article>
         </div>
 
-        <aside class="snapshot" aria-label="Nieuw huis snapshot">
-          <div class="home-visual">
-            <div class="mini-house" aria-hidden="true"><span class="heat-line"></span></div>
-            <div class="meter-grid">
-              <div class="meter"><span>Gas-equivalent nieuw</span><strong id="newGasSnapshot">-</strong></div>
-              <div class="meter"><span>Afgifte LT</span><strong id="emitterSnapshot">-</strong></div>
-            </div>
-          </div>
-          <div class="meter-grid">
-            <div class="meter"><span>All-electric netto</span><strong id="aeInvestSnapshot">-</strong></div>
-            <div class="meter"><span>Hybride netto</span><strong id="hyInvestSnapshot">-</strong></div>
-          </div>
+        <aside class="visual" aria-label="Schematische woning met warmtebronnen">
+          <svg viewBox="0 0 260 170" fill="none" role="img" aria-label="Huis, cv-ketel en warmtepomp">
+            <rect x="10" y="112" width="240" height="18" rx="8" fill="#e8f0fb"/>
+            <path d="M34 89 94 42l60 47" stroke="#172027" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M48 88v62h92V88" fill="#ffffff" stroke="#172027" stroke-width="8" stroke-linejoin="round"/>
+            <rect x="72" y="106" width="18" height="18" rx="2" fill="#e8f0fb" stroke="#2767c7" stroke-width="4"/>
+            <rect x="102" y="106" width="18" height="18" rx="2" fill="#e5f3ee" stroke="#14745b" stroke-width="4"/>
+            <rect x="83" y="130" width="22" height="20" fill="#f8e5df" stroke="#c75c42" stroke-width="4"/>
+            <rect x="165" y="83" width="64" height="62" rx="8" fill="#ffffff" stroke="#14745b" stroke-width="6"/>
+            <circle cx="197" cy="114" r="19" stroke="#2767c7" stroke-width="6"/>
+            <path d="M197 95v38M178 114h38" stroke="#2767c7" stroke-width="4" stroke-linecap="round"/>
+            <path d="M151 130c15-16 26-20 44-20" stroke="#c7921d" stroke-width="5" stroke-linecap="round"/>
+            <rect x="157" y="35" width="36" height="42" rx="6" fill="#fff" stroke="#c75c42" stroke-width="5"/>
+            <path d="M165 47h20M165 58h20" stroke="#c75c42" stroke-width="4" stroke-linecap="round"/>
+          </svg>
         </aside>
       </div>
     </div>
   </header>
 
   <main class="shell">
-    <section class="section grid">
-      <div class="panel">
-        <h2>Huidig en nieuw huis</h2>
-        <div class="input-grid">
-          <label>Huidige woonoppervlakte m2
-            <input id="currentArea" type="number" min="20" step="1" value="70">
-          </label>
-          <label>Huidig gasverbruik m3/jaar
-            <input id="currentGas" type="number" min="0" step="10" value="1000">
-          </label>
-          <label>Huidig stroomverbruik kWh/jaar
-            <input id="currentElectric" type="number" min="0" step="50" value="2000">
-          </label>
-          <label>Nieuw huis oppervlakte m2
-            <input id="newArea" type="number" min="20" step="1" value="90">
-          </label>
-          <label class="full">Correctie nieuw huis door isolatie, ventilatie en gedrag
-            <div class="range-row">
-              <input id="houseFactor" type="range" min="55" max="130" step="5" value="85">
-              <span id="houseFactorValue" class="range-value">85%</span>
+    <section class="panel advice">
+      <div class="advice-head">
+        <strong id="adviceTitle">-</strong>
+        <span id="adviceBadge" class="badge">rekent</span>
+      </div>
+      <span id="adviceText" class="small">-</span>
+    </section>
+
+    <div class="layout">
+      <div>
+        <section class="panel">
+          <h2>Energie en verbruik</h2>
+          <div class="form-grid">
+            <label>Gasprijs euro/m3
+              <input id="gasPrice" type="number" min="0" step="0.01" value="1.37">
+            </label>
+            <label>Stroomprijs euro/kWh
+              <input id="electricPrice" type="number" min="0" step="0.01" value="0.21">
+            </label>
+            <label>Vastrecht gas euro/jaar
+              <input id="gasFixed" type="number" min="0" step="10" value="360">
+            </label>
+            <label>Afschrijven over jaren
+              <input id="amortYears" type="number" min="1" step="1" value="15">
+            </label>
+            <label>Huidig gasverbruik m3/jaar
+              <input id="annualGas" type="number" min="0" step="10" value="1200">
+            </label>
+            <label>Huidig stroomverbruik kWh/jaar
+              <input id="annualElectric" type="number" min="0" step="50" value="2500">
+            </label>
+            <label>Tapwater/koken gas m3/jaar
+              <input id="tapwaterGas" type="number" min="0" step="10" value="180">
+            </label>
+            <label>Nuttige warmte per m3 gas kWh
+              <input id="heatPerM3" type="number" min="7" max="10" step="0.1" value="8.8">
+            </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Huidige woning</h2>
+          <div class="form-grid">
+            <label>Verwarmd oppervlak m2
+              <input id="heatedArea" type="number" min="1" step="1" value="90">
+            </label>
+            <label>Glas huidig
+              <select id="glassType">
+                <option value="single">Enkelglas of oud dubbelglas</option>
+                <option value="double" selected>Dubbelglas</option>
+                <option value="hrpp">HR++ glas</option>
+                <option value="triple">Triple glas</option>
+              </select>
+            </label>
+            <label>Vloerverwarming m2
+              <input id="floorHeatingArea" type="number" min="0" step="1" value="45">
+            </label>
+            <label>Radiatoren/convectoren m2
+              <input id="radiatorArea" type="number" min="0" step="1" value="45">
+            </label>
+            <label class="full">Hybride dekt verwarmingsgas
+              <div class="range-row">
+                <input id="hybridCoverage" type="range" min="30" max="85" step="5" value="60">
+                <span id="hybridCoverageValue" class="range-value">60%</span>
+              </div>
+            </label>
+            <div class="full checks">
+              <label class="check"><input id="lowTempReady" type="checkbox"><span>Huis blijft warm met 45 tot 50 graden aanvoerwater</span></label>
+              <label class="check"><input id="roomForTank" type="checkbox" checked><span>Er is ruimte voor een voorraadvat/boilervat</span></label>
+              <label class="check"><input id="keepGasCooking" type="checkbox"><span>Gas blijft nodig voor koken of ander toestel</span></label>
             </div>
-          </label>
-          <label>Tapwater/koken gas-equivalent m3
-            <input id="dhwGas" type="number" min="0" step="10" value="180">
-          </label>
-          <label>Nuttige warmte per m3 gas kWh
-            <input id="heatPerM3" type="number" min="7" max="10" step="0.1" value="8.8">
-          </label>
-        </div>
-      </div>
+          </div>
+        </section>
 
-      <div class="panel soft">
-        <h2>Energieprijzen en investeringen</h2>
-        <div class="input-grid">
-          <label>Gasprijs euro/m3
-            <input id="gasPrice" type="number" min="0" step="0.01" value="1.35">
-          </label>
-          <label>Stroomprijs euro/kWh
-            <input id="electricPrice" type="number" min="0" step="0.01" value="0.30">
-          </label>
-          <label>Gas vastrecht euro/jaar
-            <input id="gasFixed" type="number" min="0" step="10" value="250">
-          </label>
-          <label>Cv-reparatie nu euro
-            <input id="cvRepair" type="number" min="0" step="50" value="1000">
-          </label>
-          <label>All-electric boilervat/ombouw euro
-            <input id="tankCost" type="number" min="0" step="100" value="2500">
-          </label>
-          <label>All-electric tapwater COP
-            <input id="dhwCop" type="number" min="1.2" max="4" step="0.1" value="2.5">
-          </label>
-        </div>
-      </div>
-    </section>
-
-    <section class="section grid">
-      <div class="panel">
-        <h2>Warmtepompmodellen</h2>
-        <div class="input-grid">
-          <label class="full">All-electric model
-            <select id="allElectricModel"></select>
-          </label>
-          <label>Bruto pomp + installatie euro
-            <input id="aeGross" type="number" min="0" step="100">
-          </label>
-          <label>Subsidie indicatie euro
-            <input id="aeSubsidy" type="number" min="0" step="100">
-          </label>
-          <label>Vermogen kW
-            <input id="aeCapacity" type="number" min="1" step="0.1">
-          </label>
-          <label>SCOP ruimteverwarming
-            <input id="aeScop" type="number" min="1" step="0.1">
-          </label>
-          <label class="full">Hybride model
-            <select id="hybridModel"></select>
-          </label>
-          <label>Bruto hybride installatie euro
-            <input id="hyGross" type="number" min="0" step="100">
-          </label>
-          <label>Subsidie indicatie euro
-            <input id="hySubsidy" type="number" min="0" step="100">
-          </label>
-          <label>Hybride vermogen kW
-            <input id="hyCapacity" type="number" min="1" step="0.1">
-          </label>
-          <label>Hybride SCOP
-            <input id="hyScop" type="number" min="1" step="0.1">
-          </label>
-          <label class="full">Hybride dekt ruimteverwarming
-            <div class="range-row">
-              <input id="hyCoverage" type="range" min="30" max="90" step="5" value="60">
-              <span id="hyCoverageValue" class="range-value">60%</span>
+        <section class="panel">
+          <h2>Full electric</h2>
+          <div class="form-grid">
+            <label class="full">Model
+              <input id="electricModel" type="text" value="Bosch Compress 5800i AW 5 OR-S met Compress 5800i AW 12 E">
+            </label>
+            <label>Warmtepomp richtprijs euro
+              <input id="electricPumpCost" type="number" min="0" step="50" value="7144">
+            </label>
+            <label>Installatie/ombouw euro
+              <input id="electricInstallCost" type="number" min="0" step="50" value="3500">
+            </label>
+            <label>Boilervat euro
+              <input id="electricTankCost" type="number" min="0" step="50" value="2500">
+            </label>
+            <label>Subsidie indicatie euro
+              <input id="electricSubsidy" type="number" min="0" step="50" value="3025">
+            </label>
+            <label>SCOP verwarming
+              <input id="electricScop" type="number" min="1" step="0.1" value="4.0">
+            </label>
+            <label>Tapwater COP
+              <input id="electricDhwCop" type="number" min="1" step="0.1" value="2.4">
+            </label>
+            <label>Aansluiting fases/netbeheer euro
+              <input id="electricGridCost" type="number" min="0" step="50" value="400">
+            </label>
+            <label>Groepenkast/extra groepen euro
+              <input id="electricPanelCost" type="number" min="0" step="50" value="1500">
+            </label>
+            <div class="full checks">
+              <label class="check"><input id="electricUseGrid" type="checkbox" checked><span>Aansluiting verzwaren meerekenen</span></label>
+              <label class="check"><input id="electricUsePanel" type="checkbox" checked><span>Groepenkast aanpassen meerekenen</span></label>
             </div>
-          </label>
-        </div>
-      </div>
+          </div>
+        </section>
 
-      <div class="panel">
-        <h2>Afgifte en Koevlaas</h2>
-        <div class="input-grid">
-          <label>Vloerverwarming oppervlak m2
-            <input id="floorArea" type="number" min="0" step="1" value="65">
-          </label>
-          <label>Vloerafgifte W/m2
-            <input id="floorWm2" type="number" min="20" step="5" value="55">
-          </label>
-          <label>Extra radiator/convector m2
-            <input id="radiatorArea" type="number" min="0" step="0.5" value="3">
-          </label>
-          <label>Extra afgifte W/m2
-            <input id="radiatorWm2" type="number" min="50" step="25" value="300">
-          </label>
-          <label>Ontwerpmarge boven Koevlaas
-            <div class="range-row">
-              <input id="designMargin" type="range" min="0" max="30" step="5" value="15">
-              <span id="designMarginValue" class="range-value">15%</span>
+        <section class="panel">
+          <h2>Hybride</h2>
+          <div class="form-grid">
+            <label>Warmtepomp incl. basisinstallatie euro
+              <input id="hybridPumpCost" type="number" min="0" step="50" value="6200">
+            </label>
+            <label>Extra montage/aanpassing euro
+              <input id="hybridInstallCost" type="number" min="0" step="50" value="0">
+            </label>
+            <label>Subsidie indicatie euro
+              <input id="hybridSubsidy" type="number" min="0" step="50" value="2125">
+            </label>
+            <label>SCOP hybride
+              <input id="hybridScop" type="number" min="1" step="0.1" value="3.8">
+            </label>
+            <label>Aansluiting fases/netbeheer euro
+              <input id="hybridGridCost" type="number" min="0" step="50" value="400">
+            </label>
+            <label>Groepenkast/extra groepen euro
+              <input id="hybridPanelCost" type="number" min="0" step="50" value="1000">
+            </label>
+            <div class="full checks">
+              <label class="check"><input id="hybridUseGrid" type="checkbox"><span>Aansluiting verzwaren meerekenen</span></label>
+              <label class="check"><input id="hybridUsePanel" type="checkbox" checked><span>Groepenkast aanpassen meerekenen</span></label>
             </div>
-          </label>
-          <label>Laagtemperatuur test water
-            <select id="waterTemp">
-              <option value="35">35 graden, zeer gunstig</option>
-              <option value="40" selected>40 graden, goed</option>
-              <option value="45">45 graden, acceptabel</option>
-              <option value="55">55 graden, cv-achtig</option>
-            </select>
-          </label>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h2>Cv-ketel upgrade</h2>
+          <div class="form-grid">
+            <label class="full">Model
+              <input id="cvModel" type="text" value="Intergas Kombi Kompakt HRE 28/24 A">
+            </label>
+            <label>Cv-ketel prijs euro
+              <input id="cvBoilerCost" type="number" min="0" step="50" value="1199">
+            </label>
+            <label>Monteur/aansluiting euro
+              <input id="cvInstallCost" type="number" min="0" step="50" value="900">
+            </label>
+            <label class="full">Gasbesparing nieuwe HR-ketel
+              <div class="range-row">
+                <input id="cvGasSaving" type="range" min="0" max="15" step="1" value="5">
+                <span id="cvGasSavingValue" class="range-value">5%</span>
+              </div>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Vergelijking</h2>
+        <div class="compare-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th>Kosten nu</th>
+                <th>Maand energie</th>
+                <th>Maand incl. investering</th>
+                <th>Gas/jaar</th>
+                <th>Stroom/jaar</th>
+                <th>Besparing/jaar</th>
+                <th>Terugverdientijd</th>
+              </tr>
+            </thead>
+            <tbody id="comparisonBody"></tbody>
+          </table>
         </div>
-        <div class="formula" style="margin-top:12px">
-          <strong id="koevlaasResult">Koevlaas: -</strong>
-          <code>vermogen kW = ruimteverwarmingsgas m3 x 8 / 1650</code>
-          <span id="emitterResult" class="small">Afgifte wordt berekend uit vloerverwarming en extra radiator/convector-oppervlak.</span>
+
+        <div class="bars" aria-label="Maandlast inclusief investering">
+          <div class="bar-row"><span>Nu</span><div class="bar-track"><i id="currentBar" class="bar-fill current"></i></div><strong id="currentBarValue">-</strong></div>
+          <div class="bar-row"><span>Cv-ketel</span><div class="bar-track"><i id="cvBar" class="bar-fill cv"></i></div><strong id="cvBarValue">-</strong></div>
+          <div class="bar-row"><span>Hybride</span><div class="bar-track"><i id="hybridBar" class="bar-fill hybrid"></i></div><strong id="hybridBarValue">-</strong></div>
+          <div class="bar-row"><span>Full electric</span><div class="bar-track"><i id="electricBar" class="bar-fill electric"></i></div><strong id="electricBarValue">-</strong></div>
         </div>
-      </div>
-    </section>
 
-    <section class="section panel">
-      <h2>Vergelijking</h2>
-      <div class="result-grid">
-        <article id="cvCard" class="result-card">
-          <span class="kicker">Cv repareren <span class="badge">brugoptie</span></span>
-          <strong id="cvYearly" class="big">-</strong>
-          <span id="cvDetail" class="small">-</span>
-        </article>
-        <article id="hyCard" class="result-card">
-          <span class="kicker">Hybride <span id="hyFitBadge" class="badge yellow">check</span></span>
-          <strong id="hyYearly" class="big">-</strong>
-          <span id="hyDetail" class="small">-</span>
-        </article>
-        <article id="aeCard" class="result-card">
-          <span class="kicker">All-electric <span id="aeFitBadge" class="badge green">check</span></span>
-          <strong id="aeYearly" class="big">-</strong>
-          <span id="aeDetail" class="small">-</span>
-        </article>
-      </div>
-
-      <div class="bars" aria-label="Jaarlast grafiek">
-        <div class="bar-row"><span>Cv</span><div class="bar-track"><i id="cvBar" class="bar-fill cv"></i></div><strong id="cvBarValue">-</strong></div>
-        <div class="bar-row"><span>Hybride</span><div class="bar-track"><i id="hyBar" class="bar-fill hybrid"></i></div><strong id="hyBarValue">-</strong></div>
-        <div class="bar-row"><span>All-electric</span><div class="bar-track"><i id="aeBar" class="bar-fill electric"></i></div><strong id="aeBarValue">-</strong></div>
-      </div>
-
-      <div class="insight">
-        <strong id="decisionLine">-</strong>
-        <span id="paybackLine" class="small">-</span>
-      </div>
-    </section>
-
-    <section class="section two-col">
-      <div class="panel">
-        <h2>Catalogus</h2>
-        <p class="small">Indicatieve startlijst. Warmteservice-prijzen zijn winkelprijzen incl. btw; de bruto rekenprijs telt installatie/ombouw mee. Vervang bedragen en subsidies door offerte + actuele RVO-meldcode voordat je beslist.</p>
-        <div id="catalog" class="catalog"></div>
-      </div>
-
-      <div class="panel">
-        <h2>Beslischeck</h2>
-        <ul class="checklist">
-          <li><span>1</span><span>Laat een installateur een warmteverliesberekening maken. Koevlaas is een sanity check, geen definitief ontwerp.</span></li>
-          <li><span>2</span><span>Test in een koude week of het huis comfortabel blijft met 40 tot 45 graden aanvoerwater.</span></li>
-          <li><span>3</span><span>Controleer het gekozen type in de RVO-meldcodelijst en vraag subsidie pas aan na installatie.</span></li>
-          <li><span>4</span><span>All-electric vraagt ruimte voor boilervat, geluidstoets buitenunit en meestal elektrisch koken.</span></li>
-          <li><span>5</span><span>Bij ramenventilatie blijft luchtdichtheid en ventilatiediscipline belangrijk; isoleren zonder ventileren geeft comfortproblemen.</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="section">
-      <details>
-        <summary>JSON warmtepomplijst</summary>
-        <pre id="jsonPreview"></pre>
-      </details>
-    </section>
+        <div class="notes">
+          <div class="note"><strong>Techniek</strong><span id="technicalNote">-</span></div>
+          <div class="note"><strong>Verbruik</strong><span id="usageNote">-</span></div>
+          <div class="note"><strong>Bronnen</strong><span>Hybride startwaarde: 60% minder verwarmingsgas. Full electric: geen gas, voorraadvat nodig, subsidie via RVO-meldcode controleren.</span></div>
+        </div>
+      </section>
+    </div>
   </main>
 
   <footer>
     <div class="shell">
       <strong>Bronnen en ijkpunten</strong>
       <div class="sources">
-        <a href="https://www.rvo.nl/subsidies-financiering/isde/woningeigenaren/warmtepomp">RVO ISDE warmtepomp</a>
-        <a href="https://www.rvo.nl/subsidies-financiering/isde/meldcodelijsten/warmtepompen">RVO meldcodelijst</a>
-        <a href="https://www.verbeterjehuis.nl/eigen-huis/verwarmen-en-koelen/een-warmtepomp-past-in-vrijwel-elk-huis">Verbeterjehuis warmtepomp</a>
-        <a href="https://www.aircon.panasonic.eu/NL_nl/model/wh-mdc05j3e5/">Panasonic WH-MDC05J3E5</a>
-        <a href="https://www.warmteservice.nl/Duurzaam/Warmtepomp/Elektrische-warmtepomp/c/11094">Warmteservice elektrische warmtepomp</a>
+        <a href="https://www.verbeterjehuis.nl/eigen-huis/verwarmen-en-koelen/hybride-warmtepomp">Verbeterjehuis: hybride warmtepomp</a>
+        <a href="https://www.verbeterjehuis.nl/eigen-huis/verwarmen-en-koelen/volledig-elektrische-warmtepomp">Verbeterjehuis: volledig elektrische warmtepomp</a>
+        <a href="https://www.verbeterjehuis.nl/eigen-huis/verwarmen-en-koelen/nieuwe-cv-ketel-bekijk-je-opties">Verbeterjehuis: nieuwe cv-ketel</a>
+        <a href="https://www.rvo.nl/subsidies-financiering/isde/woningeigenaren/warmtepomp">RVO: ISDE warmtepomp</a>
+        <a href="https://www.rvo.nl/subsidies-financiering/isde/meldcodelijsten/warmtepompen">RVO: meldcodelijst warmtepompen</a>
       </div>
-      <p style="margin:10px 0 0">Gemaakt als rekenhulp. Offertes, geluidsplaatsing, netaansluiting en subsidievoorwaarden blijven leidend.</p>
+      <p style="margin:10px 0 0">De pagina rekent indicatief. Vervang startwaarden door offertes, je netbeheerdertarief, actuele energieprijs en definitieve RVO-meldcode.</p>
     </div>
   </footer>
 
   <script>
-    const heatPumpCatalog = [
-      {
-        id: "panasonic-aquarea-j-5",
-        brand: "Panasonic",
-        model: "Aquarea High Performance J WH-MDC05J3E5",
-        family: "all-electric",
-        refrigerant: "R32",
-        capacityKw: 5,
-        scop35: 5.12,
-        scop55: 3.63,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 10200,
-        subsidyEstimate: 2600,
-        dhwTankNeeded: true,
-        source: "Panasonic productblad; RVO meldcode controleren"
-      },
-      {
-        id: "panasonic-aquarea-j-7",
-        brand: "Panasonic",
-        model: "Aquarea High Performance J WH-MDC07J3E5",
-        family: "all-electric",
-        refrigerant: "R32",
-        capacityKw: 7,
-        scop35: 4.9,
-        scop55: 3.32,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 11200,
-        subsidyEstimate: 2800,
-        dhwTankNeeded: true,
-        source: "Panasonic productblad; RVO meldcode controleren"
-      },
-      {
-        id: "panasonic-aquarea-j-9",
-        brand: "Panasonic",
-        model: "Aquarea High Performance J WH-MDC09J3E5",
-        family: "all-electric",
-        refrigerant: "R32",
-        capacityKw: 9,
-        scop35: 4.9,
-        scop55: 3.32,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 12200,
-        subsidyEstimate: 3000,
-        dhwTankNeeded: true,
-        source: "Panasonic productblad; RVO meldcode controleren"
-      },
-      {
-        id: "lg-therma-v-r290-7",
-        brand: "LG",
-        model: "THERMA V R290 Monobloc 7 kW",
-        family: "all-electric",
-        refrigerant: "R290",
-        capacityKw: 7,
-        scop35: 4.75,
-        scop55: 3.25,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 11800,
-        subsidyEstimate: 2900,
-        dhwTankNeeded: true,
-        source: "A-merk voorbeeld; exacte datasheet en RVO meldcode controleren"
-      },
-      {
-        id: "vaillant-arotherm-plus-5",
-        brand: "Vaillant",
-        model: "aroTHERM plus 5 kW",
-        family: "all-electric",
-        refrigerant: "R290",
-        capacityKw: 5,
-        scop35: 4.8,
-        scop55: 3.35,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 11500,
-        subsidyEstimate: 2700,
-        dhwTankNeeded: true,
-        source: "A-merk voorbeeld; exacte datasheet en RVO meldcode controleren"
-      },
-      {
-        id: "warmteservice-intergas-xceed-r290-6",
-        brand: "Intergas",
-        model: "Xceed All-electric R290 6 kW set",
-        family: "all-electric",
-        refrigerant: "R290",
-        capacityKw: 6.21,
-        scop35: 4.55,
-        scop55: 3.2,
-        storePriceInclVat: 4520,
-        installationAllowance: 3500,
-        grossEstimate: 8020,
-        subsidyEstimate: 2850,
-        dhwTankNeeded: true,
-        source: "Warmteservice art. 03620450; COP 4,99 A7/W35; RVO meldcode controleren"
-      },
-      {
-        id: "warmteservice-intergas-xceed-r290-8",
-        brand: "Intergas",
-        model: "Xceed All-electric R290 8 kW set",
-        family: "all-electric",
-        refrigerant: "R290",
-        capacityKw: 8,
-        scop35: 4.45,
-        scop55: 3.15,
-        storePriceInclVat: 5154,
-        installationAllowance: 3500,
-        grossEstimate: 8654,
-        subsidyEstimate: 3150,
-        dhwTankNeeded: true,
-        source: "Warmteservice art. 03620452; winkelprijs incl. btw; RVO meldcode controleren"
-      },
-      {
-        id: "warmteservice-itho-amber-r290-65-ae",
-        brand: "Itho Daalderop",
-        model: "Amber monoblock 6,5 kW all-electric",
-        family: "all-electric",
-        refrigerant: "R290",
-        capacityKw: 6.5,
-        scop35: 4.48,
-        scop55: 3.33,
-        storePriceInclVat: 4039,
-        installationAllowance: 3500,
-        grossEstimate: 7539,
-        subsidyEstimate: 2850,
-        dhwTankNeeded: true,
-        source: "Warmteservice art. 03703000; COP 4,4 A7/W35; RVO meldcode controleren"
-      },
-      {
-        id: "warmteservice-atlantic-extensa-m5-r32",
-        brand: "Atlantic",
-        model: "Extensa M5 monoblock R32 5 kW",
-        family: "all-electric",
-        refrigerant: "R32",
-        capacityKw: 4,
-        scop35: 4.3,
-        scop55: 3.1,
-        storePriceInclVat: 5688,
-        installationAllowance: 3200,
-        grossEstimate: 8888,
-        subsidyEstimate: 2450,
-        dhwTankNeeded: true,
-        source: "Warmteservice art. 03150002; monoblock zonder boiler; RVO meldcode controleren"
-      },
-      {
-        id: "warmteservice-atlantic-alfea-extensa-r32-6",
-        brand: "Atlantic",
-        model: "Alfea Extensa split R32 6 kW",
-        family: "all-electric",
-        refrigerant: "R32",
-        capacityKw: 5.5,
-        scop35: 4.25,
-        scop55: 3.05,
-        storePriceInclVat: 4254,
-        installationAllowance: 3800,
-        grossEstimate: 8054,
-        subsidyEstimate: 2600,
-        dhwTankNeeded: true,
-        source: "Warmteservice art. 03150034; split, F-gassen installateur nodig; RVO meldcode controleren"
-      },
-      {
-        id: "hybrid-a-brand-4",
-        brand: "A-merk hybride",
-        model: "Hybride lucht-water pakket 4 kW",
-        family: "hybrid",
-        refrigerant: "R32/R290",
-        capacityKw: 4,
-        scop35: 4.2,
-        scop55: 3.1,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 6500,
-        subsidyEstimate: 2300,
-        dhwTankNeeded: false,
-        source: "Indicatief hybride pakket; offerte en RVO meldcode controleren"
-      },
-      {
-        id: "hybrid-a-brand-5",
-        brand: "A-merk hybride",
-        model: "Hybride lucht-water pakket 5 kW",
-        family: "hybrid",
-        refrigerant: "R32/R290",
-        capacityKw: 5,
-        scop35: 4.4,
-        scop55: 3.2,
-        storePriceInclVat: null,
-        installationAllowance: null,
-        grossEstimate: 7200,
-        subsidyEstimate: 2500,
-        dhwTankNeeded: false,
-        source: "Indicatief hybride pakket; offerte en RVO meldcode controleren"
-      },
-      {
-        id: "warmteservice-itho-amber-r290-65-hybrid",
-        brand: "Itho Daalderop",
-        model: "Amber monoblock 6,5 kW hybride",
-        family: "hybrid",
-        refrigerant: "R290",
-        capacityKw: 6.5,
-        scop35: 4.48,
-        scop55: 3.33,
-        storePriceInclVat: 4039,
-        installationAllowance: 2500,
-        grossEstimate: 6539,
-        subsidyEstimate: 2850,
-        dhwTankNeeded: false,
-        source: "Warmteservice art. 03703000; kan hybride of all-electric; RVO meldcode controleren"
-      }
-    ];
-
     const ids = [
-      "currentArea", "currentGas", "currentElectric", "newArea", "houseFactor", "dhwGas", "heatPerM3",
-      "gasPrice", "electricPrice", "gasFixed", "cvRepair", "tankCost", "dhwCop",
-      "aeGross", "aeSubsidy", "aeCapacity", "aeScop", "hyGross", "hySubsidy", "hyCapacity", "hyScop",
-      "hyCoverage", "floorArea", "floorWm2", "radiatorArea", "radiatorWm2", "designMargin", "waterTemp"
+      "gasPrice", "electricPrice", "gasFixed", "amortYears", "annualGas", "annualElectric", "tapwaterGas", "heatPerM3",
+      "heatedArea", "glassType", "floorHeatingArea", "radiatorArea", "hybridCoverage", "lowTempReady", "roomForTank", "keepGasCooking",
+      "electricModel", "electricPumpCost", "electricInstallCost", "electricTankCost", "electricSubsidy", "electricScop", "electricDhwCop",
+      "electricGridCost", "electricPanelCost", "electricUseGrid", "electricUsePanel",
+      "hybridPumpCost", "hybridInstallCost", "hybridSubsidy", "hybridScop", "hybridGridCost", "hybridPanelCost", "hybridUseGrid", "hybridUsePanel",
+      "cvModel", "cvBoilerCost", "cvInstallCost", "cvGasSaving"
     ];
 
     const el = Object.fromEntries(ids.map((id) => [id, document.getElementById(id)]));
-    const allElectricSelect = document.getElementById("allElectricModel");
-    const hybridSelect = document.getElementById("hybridModel");
-
     const euro = new Intl.NumberFormat("nl-NL", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
     const number = new Intl.NumberFormat("nl-NL", { maximumFractionDigits: 0 });
     const decimal = new Intl.NumberFormat("nl-NL", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
-    function val(id) {
+    function num(id) {
       return Number(el[id].value) || 0;
+    }
+
+    function checked(id) {
+      return Boolean(el[id].checked);
     }
 
     function money(value) {
@@ -1207,214 +867,255 @@
       return `${number.format(Math.round(value))} kWh`;
     }
 
-    function kw(value) {
-      return `${decimal.format(value)} kW`;
+    function m3(value) {
+      return `${number.format(Math.round(value))} m3`;
     }
 
-    function selectedCatalog(select) {
-      return heatPumpCatalog.find((item) => item.id === select.value);
+    function payback(investment, saving) {
+      return saving > 0 ? investment / saving : Infinity;
     }
 
-    function populateSelects() {
-      const allElectric = heatPumpCatalog.filter((item) => item.family === "all-electric");
-      const hybrid = heatPumpCatalog.filter((item) => item.family === "hybrid");
-      allElectricSelect.innerHTML = allElectric.map((item) => `<option value="${item.id}">${item.brand} - ${item.model}</option>`).join("");
-      hybridSelect.innerHTML = hybrid.map((item) => `<option value="${item.id}">${item.brand} - ${item.model}</option>`).join("");
-      allElectricSelect.value = "panasonic-aquarea-j-5";
-      hybridSelect.value = "hybrid-a-brand-4";
-      applyModel("ae", selectedCatalog(allElectricSelect));
-      applyModel("hy", selectedCatalog(hybridSelect));
-    }
-
-    function applyModel(prefix, item) {
-      if (!item) return;
-      el[`${prefix}Gross`].value = item.grossEstimate;
-      el[`${prefix}Subsidy`].value = item.subsidyEstimate;
-      el[`${prefix}Capacity`].value = item.capacityKw;
-      el[`${prefix}Scop`].value = item.scop35;
-    }
-
-    function annualGasFromReference() {
-      const currentArea = Math.max(1, val("currentArea"));
-      const gasPerM2 = val("currentGas") / currentArea;
-      return gasPerM2 * val("newArea") * (val("houseFactor") / 100);
+    function monthlyWithInvestment(annualEnergy, investment) {
+      return annualEnergy / 12 + investment / Math.max(1, num("amortYears") * 12);
     }
 
     function calculate() {
-      document.getElementById("houseFactorValue").textContent = `${val("houseFactor")}%`;
-      document.getElementById("hyCoverageValue").textContent = `${val("hyCoverage")}%`;
-      document.getElementById("designMarginValue").textContent = `${val("designMargin")}%`;
+      document.getElementById("hybridCoverageValue").textContent = `${num("hybridCoverage")}%`;
+      document.getElementById("cvGasSavingValue").textContent = `${num("cvGasSaving")}%`;
 
-      const estimatedGas = Math.max(0, annualGasFromReference());
-      const dhwGas = Math.min(val("dhwGas"), estimatedGas);
-      const spaceGas = Math.max(0, estimatedGas - dhwGas);
-      const usefulHeat = spaceGas * val("heatPerM3");
-      const koevlaasBase = (spaceGas * 8) / 1650;
-      const designKw = koevlaasBase * (1 + val("designMargin") / 100);
-      const emitterKw = ((val("floorArea") * val("floorWm2")) + (val("radiatorArea") * val("radiatorWm2"))) / 1000;
-      const emitterRatio = designKw > 0 ? emitterKw / designKw : 1;
+      const gas = num("annualGas");
+      const electric = num("annualElectric");
+      const tapwaterGas = Math.min(num("tapwaterGas"), gas);
+      const spaceGas = Math.max(0, gas - tapwaterGas);
+      const heatPerM3 = num("heatPerM3");
+      const gasPrice = num("gasPrice");
+      const electricPrice = num("electricPrice");
+      const gasFixed = num("gasFixed");
+      const currentAnnual = gas * gasPrice + electric * electricPrice + gasFixed;
 
-      const cvEnergy = val("currentElectric") * val("electricPrice") + estimatedGas * val("gasPrice") + val("gasFixed");
-      const cvInvest = val("cvRepair");
+      const cvGas = gas * (1 - num("cvGasSaving") / 100);
+      const cvElectric = electric;
+      const cvInvest = num("cvBoilerCost") + num("cvInstallCost");
+      const cvAnnual = cvGas * gasPrice + cvElectric * electricPrice + gasFixed;
 
-      const hyCoverage = val("hyCoverage") / 100;
-      const hybridElectric = val("currentElectric") + (usefulHeat * hyCoverage) / Math.max(1, val("hyScop"));
-      const hybridGas = dhwGas + spaceGas * (1 - hyCoverage);
-      const hybridEnergy = hybridElectric * val("electricPrice") + hybridGas * val("gasPrice") + val("gasFixed");
-      const hybridInvest = Math.max(0, val("hyGross") - val("hySubsidy"));
+      const coverage = num("hybridCoverage") / 100;
+      const hybridGas = tapwaterGas + spaceGas * (1 - coverage);
+      const hybridAddedElectric = (spaceGas * coverage * heatPerM3) / Math.max(1, num("hybridScop"));
+      const hybridElectric = electric + hybridAddedElectric;
+      const hybridInvest = Math.max(0,
+        num("hybridPumpCost") +
+        num("hybridInstallCost") -
+        num("hybridSubsidy") +
+        (checked("hybridUseGrid") ? num("hybridGridCost") : 0) +
+        (checked("hybridUsePanel") ? num("hybridPanelCost") : 0)
+      );
+      const hybridAnnual = hybridGas * gasPrice + hybridElectric * electricPrice + gasFixed;
 
-      const aeSpaceElectric = usefulHeat / Math.max(1, val("aeScop"));
-      const aeDhwElectric = (dhwGas * val("heatPerM3")) / Math.max(1, val("dhwCop"));
-      const aeElectric = val("currentElectric") + aeSpaceElectric + aeDhwElectric;
-      const aeEnergy = aeElectric * val("electricPrice");
-      const aeInvest = Math.max(0, val("aeGross") - val("aeSubsidy") + val("tankCost"));
+      const electricSpace = (spaceGas * heatPerM3) / Math.max(1, num("electricScop"));
+      const electricDhw = (tapwaterGas * heatPerM3) / Math.max(1, num("electricDhwCop"));
+      const fullElectricElectric = electric + electricSpace + electricDhw;
+      const fullElectricGas = checked("keepGasCooking") ? 35 : 0;
+      const fullElectricGasFixed = fullElectricGas > 0 ? gasFixed : 0;
+      const electricInvest = Math.max(0,
+        num("electricPumpCost") +
+        num("electricInstallCost") +
+        num("electricTankCost") -
+        num("electricSubsidy") +
+        (checked("electricUseGrid") ? num("electricGridCost") : 0) +
+        (checked("electricUsePanel") ? num("electricPanelCost") : 0)
+      );
+      const electricAnnual = fullElectricGas * gasPrice + fullElectricElectric * electricPrice + fullElectricGasFixed;
 
-      const yearly = [
-        { key: "cv", label: "Cv repareren", value: cvEnergy },
-        { key: "hy", label: "Hybride", value: hybridEnergy },
-        { key: "ae", label: "All-electric", value: aeEnergy }
+      const scenarios = [
+        {
+          key: "current",
+          label: "Nu",
+          invest: 0,
+          annual: currentAnnual,
+          monthly: currentAnnual / 12,
+          monthlyTotal: currentAnnual / 12,
+          gas,
+          electric,
+          saving: 0,
+          payback: Infinity
+        },
+        {
+          key: "cv",
+          label: "Nieuwe cv-ketel",
+          invest: cvInvest,
+          annual: cvAnnual,
+          monthly: cvAnnual / 12,
+          monthlyTotal: monthlyWithInvestment(cvAnnual, cvInvest),
+          gas: cvGas,
+          electric: cvElectric,
+          saving: currentAnnual - cvAnnual,
+          payback: payback(cvInvest, currentAnnual - cvAnnual)
+        },
+        {
+          key: "hybrid",
+          label: "Hybride warmtepomp",
+          invest: hybridInvest,
+          annual: hybridAnnual,
+          monthly: hybridAnnual / 12,
+          monthlyTotal: monthlyWithInvestment(hybridAnnual, hybridInvest),
+          gas: hybridGas,
+          electric: hybridElectric,
+          saving: currentAnnual - hybridAnnual,
+          payback: payback(hybridInvest, currentAnnual - hybridAnnual)
+        },
+        {
+          key: "electric",
+          label: "Full electric",
+          invest: electricInvest,
+          annual: electricAnnual,
+          monthly: electricAnnual / 12,
+          monthlyTotal: monthlyWithInvestment(electricAnnual, electricInvest),
+          gas: fullElectricGas,
+          electric: fullElectricElectric,
+          saving: currentAnnual - electricAnnual,
+          payback: payback(electricInvest, currentAnnual - electricAnnual)
+        }
       ];
-      const best = yearly.slice().sort((a, b) => a.value - b.value)[0];
-      const maxYearly = Math.max(...yearly.map((item) => item.value), 1);
 
-      const savingHyVsCv = cvEnergy - hybridEnergy;
-      const savingAeVsCv = cvEnergy - aeEnergy;
-      const savingAeVsHy = hybridEnergy - aeEnergy;
-      const paybackHy = savingHyVsCv > 0 ? (hybridInvest - cvInvest) / savingHyVsCv : Infinity;
-      const paybackAe = savingAeVsCv > 0 ? (aeInvest - cvInvest) / savingAeVsCv : Infinity;
-      const paybackAeVsHy = savingAeVsHy > 0 ? (aeInvest - hybridInvest) / savingAeVsHy : Infinity;
+      renderSummary(scenarios);
+      renderTable(scenarios);
+      renderBars(scenarios);
+      renderAdvice(scenarios);
+      renderNotes({ gas, electric, spaceGas, tapwaterGas, hybridAddedElectric, electricSpace, electricDhw });
+    }
 
-      const aeCapacityOk = val("aeCapacity") >= designKw;
-      const emitterOk = emitterRatio >= 1;
-      const hyCapacityOk = val("hyCapacity") >= designKw * 0.55;
-      const waterTemp = val("waterTemp");
-      const lowTempOk = waterTemp <= 45;
+    function renderSummary(scenarios) {
+      const current = scenarios.find((item) => item.key === "current");
+      const cv = scenarios.find((item) => item.key === "cv");
+      const hybrid = scenarios.find((item) => item.key === "hybrid");
+      const electric = scenarios.find((item) => item.key === "electric");
 
-      setText("newGasSnapshot", `${number.format(Math.round(estimatedGas))} m3/jaar`);
-      setText("emitterSnapshot", `${kw(emitterKw)} / ${kw(designKw)}`);
-      setText("aeInvestSnapshot", money(aeInvest));
-      setText("hyInvestSnapshot", money(hybridInvest));
-      setText("koevlaasHero", kw(designKw));
-      setText("capacityHero", `Basis ${kw(koevlaasBase)}, met ${val("designMargin")}% marge`);
-      setText("bestYearlyHero", money(best.value));
-      setText("bestYearlyText", `${best.label} is in dit scenario het laagst.`);
+      setText("currentMonthly", money(current.monthly));
+      setText("currentYearly", money(current.annual));
+      setText("currentUse", `${m3(current.gas)} + ${kwh(current.electric)}`);
 
-      setText("koevlaasResult", `Koevlaas: ${kw(koevlaasBase)} basis, ${kw(designKw)} met marge`);
-      setText("emitterResult", `Lage-temperatuur-afgifte: ${kw(emitterKw)}. Dat is ${number.format(Math.round(emitterRatio * 100))}% van de berekende ontwerplast.`);
+      setText("cvMonthly", money(cv.monthly));
+      setText("cvInvestNow", money(cv.invest));
+      setText("cvMonthlyTotal", money(cv.monthlyTotal));
 
-      setText("cvYearly", money(cvEnergy));
-      setText("cvDetail", `${number.format(Math.round(estimatedGas))} m3 gas + ${kwh(val("currentElectric"))}; investering ${money(cvInvest)}.`);
-      setText("hyYearly", money(hybridEnergy));
-      setText("hyDetail", `${number.format(Math.round(hybridGas))} m3 gas + ${kwh(hybridElectric)}; netto investering ${money(hybridInvest)}.`);
-      setText("aeYearly", money(aeEnergy));
-      setText("aeDetail", `0 m3 gas + ${kwh(aeElectric)}; netto investering ${money(aeInvest)}.`);
+      setText("hybridMonthly", money(hybrid.monthly));
+      setText("hybridInvestNow", money(hybrid.invest));
+      setText("hybridMonthlyTotal", money(hybrid.monthlyTotal));
 
-      setBar("cv", cvEnergy, maxYearly);
-      setBar("hy", hybridEnergy, maxYearly);
-      setBar("ae", aeEnergy, maxYearly);
+      setText("electricMonthly", money(electric.monthly));
+      setText("electricInvestNow", money(electric.invest));
+      setText("electricMonthlyTotal", money(electric.monthlyTotal));
 
-      markBest(best.key);
-      setBadges(aeCapacityOk, hyCapacityOk, emitterOk, lowTempOk);
-      setDecision({ best, aeCapacityOk, hyCapacityOk, emitterOk, lowTempOk, paybackHy, paybackAe, paybackAeVsHy, savingHyVsCv, savingAeVsCv, savingAeVsHy, aeInvest, hybridInvest, cvInvest });
+      const options = scenarios.filter((item) => item.key !== "current");
+      const best = options.slice().sort((a, b) => a.monthlyTotal - b.monthlyTotal)[0];
+      for (const item of scenarios) {
+        const card = document.getElementById(`${item.key}Card`);
+        if (card) card.classList.toggle("best", item.key === best.key);
+      }
+    }
+
+    function renderTable(scenarios) {
+      const body = document.getElementById("comparisonBody");
+      body.innerHTML = scenarios.map((item) => `
+        <tr>
+          <td><strong>${item.label}</strong></td>
+          <td>${money(item.invest)}</td>
+          <td>${money(item.monthly)}</td>
+          <td>${money(item.monthlyTotal)}</td>
+          <td>${m3(item.gas)}</td>
+          <td>${kwh(item.electric)}</td>
+          <td>${item.saving > 0 ? money(item.saving) : item.key === "current" ? "-" : `-${money(Math.abs(item.saving))}`}</td>
+          <td>${isFinite(item.payback) ? `${decimal.format(item.payback)} jaar` : "-"}</td>
+        </tr>
+      `).join("");
+    }
+
+    function renderBars(scenarios) {
+      const max = Math.max(...scenarios.map((item) => item.monthlyTotal), 1);
+      for (const item of scenarios) {
+        const bar = document.getElementById(`${item.key}Bar`);
+        const label = document.getElementById(`${item.key}BarValue`);
+        if (!bar || !label) continue;
+        bar.style.width = `${Math.max(4, Math.round((item.monthlyTotal / max) * 100))}%`;
+        label.textContent = money(item.monthlyTotal);
+      }
+    }
+
+    function renderAdvice(scenarios) {
+      const cv = scenarios.find((item) => item.key === "cv");
+      const hybrid = scenarios.find((item) => item.key === "hybrid");
+      const electric = scenarios.find((item) => item.key === "electric");
+      const current = scenarios.find((item) => item.key === "current");
+      const best = [cv, hybrid, electric].slice().sort((a, b) => a.monthlyTotal - b.monthlyTotal)[0];
+
+      const heatedArea = Math.max(1, num("heatedArea"));
+      const floorShare = num("floorHeatingArea") / heatedArea;
+      const glass = el.glassType.value;
+      const glassOkForElectric = glass === "hrpp" || glass === "triple";
+      const glassOkForHybrid = glass !== "single";
+      const lowTempLikely = checked("lowTempReady") || floorShare >= 0.55;
+      const tankOk = checked("roomForTank");
+      const electricTechOk = glassOkForElectric && lowTempLikely && tankOk;
+      const hybridTechOk = glassOkForHybrid;
+
+      badge("electricBadge", electricTechOk ? "technisch kansrijk" : "technisch checken", electricTechOk ? "green" : "coral");
+      badge("hybridBadge", hybridTechOk ? "past vaak" : "eerst glas/isolatie", hybridTechOk ? "green" : "amber");
+      badge("cvBadge", cv.saving > 0 ? "zuiniger" : "brugoptie", cv.saving > 0 ? "blue" : "coral");
+
+      let title = "Cv-ketel als brugoptie";
+      let text = "Met deze invoer is de investering in warmtepomptechniek nog niet duidelijk voordeliger dan een cv-upgrade of tijdelijk doorrekenen met gas.";
+      let state = "coral";
+
+      if (electricTechOk && electric.monthlyTotal < current.monthly && electric.payback <= num("amortYears")) {
+        title = "Full electric lijkt het meest waard";
+        text = `${el.electricModel.value} rekent hier naar ${money(electric.monthly)} energie per maand en ${money(electric.monthlyTotal)} inclusief investering. Controleer vooral boilervat, geluid, meldcode en aansluiting.`;
+        state = "green";
+      } else if (hybridTechOk && hybrid.monthlyTotal < current.monthly && hybrid.payback <= num("amortYears")) {
+        title = "Hybride lijkt de beste tussenstap";
+        text = `Hybride verlaagt het gasverbruik naar ${m3(hybrid.gas)} per jaar en komt uit op ${money(hybrid.monthlyTotal)} per maand inclusief investering.`;
+        state = "amber";
+      } else if (best.key === "cv" || cv.monthlyTotal <= hybrid.monthlyTotal) {
+        title = "Cv-ketel upgraden is financieel het rustigst";
+        text = `${el.cvModel.value} vraagt nu ${money(cv.invest)} en houdt de installatie eenvoudig. Dit is vooral logisch als full electric technisch nog niet past of offertes hoog zijn.`;
+        state = "blue";
+      } else {
+        title = `${best.label} is de laagste maandlast`;
+        text = `Op maandlast inclusief investering wint ${best.label} met ${money(best.monthlyTotal)} per maand. Technische randvoorwaarden blijven leidend.`;
+        state = best.key === "electric" ? "green" : best.key === "hybrid" ? "amber" : "blue";
+      }
+
+      setText("adviceTitle", title);
+      setText("adviceText", text);
+      badge("adviceBadge", state === "green" ? "waard" : state === "amber" ? "tussenstap" : state === "blue" ? "cv" : "check", state);
+    }
+
+    function renderNotes(values) {
+      const heatedArea = Math.max(1, num("heatedArea"));
+      const floorShare = Math.round((num("floorHeatingArea") / heatedArea) * 100);
+      const radiatorShare = Math.round((num("radiatorArea") / heatedArea) * 100);
+      const glassLabel = el.glassType.options[el.glassType.selectedIndex].text;
+      const lowTemp = checked("lowTempReady") ? "lage-temperatuurtest gehaald" : "lage-temperatuurtest nog niet afgevinkt";
+      const tank = checked("roomForTank") ? "boilervat kan geplaatst worden" : "geen boilervatruimte ingevuld";
+
+      setText("technicalNote", `${glassLabel}, ${floorShare}% vloerverwarming, ${radiatorShare}% radiatoren/convectoren, ${lowTemp}, ${tank}.`);
+      setText("usageNote", `Van ${m3(values.gas)} gas wordt ${m3(values.spaceGas)} als ruimteverwarming gerekend en ${m3(values.tapwaterGas)} als tapwater/koken. Hybride voegt ongeveer ${kwh(values.hybridAddedElectric)} toe; full electric voegt ongeveer ${kwh(values.electricSpace + values.electricDhw)} toe.`);
     }
 
     function setText(id, text) {
       document.getElementById(id).textContent = text;
     }
 
-    function setBar(key, value, maxValue) {
-      document.getElementById(`${key}Bar`).style.width = `${Math.max(4, Math.round((value / maxValue) * 100))}%`;
-      document.getElementById(`${key}BarValue`).textContent = money(value);
+    function badge(id, text, tone) {
+      const node = document.getElementById(id);
+      node.textContent = text;
+      node.className = `badge ${tone}`;
     }
 
-    function markBest(key) {
-      for (const card of ["cv", "hy", "ae"]) {
-        document.getElementById(`${card}Card`).classList.toggle("best", card === key);
-      }
+    for (const id of ids) {
+      el[id].addEventListener("input", calculate);
+      el[id].addEventListener("change", calculate);
     }
 
-    function setBadges(aeCapacityOk, hyCapacityOk, emitterOk, lowTempOk) {
-      const aeBadge = document.getElementById("aeFitBadge");
-      const hyBadge = document.getElementById("hyFitBadge");
-      aeBadge.className = `badge ${aeCapacityOk && emitterOk && lowTempOk ? "green" : "coral"}`;
-      aeBadge.textContent = aeCapacityOk && emitterOk && lowTempOk ? "past technisch" : "risico";
-      hyBadge.className = `badge ${hyCapacityOk ? "green" : "yellow"}`;
-      hyBadge.textContent = hyCapacityOk ? "past vaak" : "klein";
-    }
-
-    function setDecision(result) {
-      const adviceBadge = document.getElementById("adviceBadge");
-      let title = "Hybride als tussenstap";
-      let text = "All-electric kan later sterk worden zodra afgifte, boilervat en offerte kloppen.";
-      let line = "Hybride is de pragmatische route als je nu zekerheid wilt houden met de bestaande cv-ketel.";
-
-      if (result.aeCapacityOk && result.emitterOk && result.lowTempOk && result.savingAeVsCv > 0 && result.paybackAe < 15) {
-        title = "All-electric kansrijk";
-        text = `Terugverdientijd t.o.v. cv-reparatie: ${decimal.format(result.paybackAe)} jaar.`;
-        line = "All-electric ziet er technisch en financieel verdedigbaar uit, mits offerte en RVO-meldcode kloppen.";
-        adviceBadge.className = "badge green";
-      } else if (result.savingHyVsCv > 0 && result.paybackHy < 12) {
-        title = "Hybride eerst";
-        text = `Hybride verdient t.o.v. repareren terug in ${decimal.format(result.paybackHy)} jaar.`;
-        line = "Hybride bespaart gas met minder installatierisico; all-electric vraagt nog scherpere controle op afgifte en tapwater.";
-        adviceBadge.className = "badge yellow";
-      } else {
-        title = "Repareren als brug";
-        text = "Met deze aannames is investeren nog niet overtuigend goedkoper dan de ketel tijdelijk repareren.";
-        line = "Gebruik reparatie als korte brug als offertes hoog zijn of als het huis eerst nog getest moet worden op lage temperatuur.";
-        adviceBadge.className = "badge coral";
-      }
-
-      setText("adviceTitle", title);
-      setText("adviceText", text);
-      setText("decisionLine", line);
-
-      const aeVsCv = isFinite(result.paybackAe) ? `${decimal.format(result.paybackAe)} jaar` : "geen terugverdientijd";
-      const hyVsCv = isFinite(result.paybackHy) ? `${decimal.format(result.paybackHy)} jaar` : "geen terugverdientijd";
-      const aeVsHy = isFinite(result.paybackAeVsHy) ? `${decimal.format(result.paybackAeVsHy)} jaar` : "geen terugverdientijd";
-      setText("paybackLine", `Terugverdientijd: hybride vs cv ${hyVsCv}; all-electric vs cv ${aeVsCv}; all-electric vs hybride ${aeVsHy}.`);
-    }
-
-    function renderCatalog() {
-      const catalog = document.getElementById("catalog");
-      catalog.innerHTML = heatPumpCatalog.map((item) => `
-        <article class="pump">
-          <div class="meta">
-            <span class="badge ${item.family === "all-electric" ? "green" : "yellow"}">${item.family === "all-electric" ? "all-electric" : "hybride"}</span>
-            <span class="badge">${item.refrigerant}</span>
-          </div>
-          <strong>${item.brand}<br>${item.model}</strong>
-          <dl>
-            <dt>Vermogen</dt><dd>${decimal.format(item.capacityKw)} kW</dd>
-            <dt>SCOP 35</dt><dd>${decimal.format(item.scop35)}</dd>
-            ${item.storePriceInclVat ? `<dt>WS prijs</dt><dd>${money(item.storePriceInclVat)}</dd>` : ""}
-            <dt>Bruto</dt><dd>${money(item.grossEstimate)}</dd>
-            <dt>Subsidie</dt><dd>${money(item.subsidyEstimate)}</dd>
-          </dl>
-          <span class="small">${item.source}</span>
-        </article>
-      `).join("");
-      document.getElementById("jsonPreview").textContent = JSON.stringify(heatPumpCatalog, null, 2);
-    }
-
-    function bindEvents() {
-      for (const id of ids) {
-        el[id].addEventListener("input", calculate);
-        el[id].addEventListener("change", calculate);
-      }
-      allElectricSelect.addEventListener("change", () => {
-        applyModel("ae", selectedCatalog(allElectricSelect));
-        calculate();
-      });
-      hybridSelect.addEventListener("change", () => {
-        applyModel("hy", selectedCatalog(hybridSelect));
-        calculate();
-      });
-    }
-
-    populateSelects();
-    renderCatalog();
-    bindEvents();
     calculate();
   </script>
 </body>
